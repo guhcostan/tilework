@@ -3,7 +3,7 @@ import { Socket, type ConnState } from "./net/socket";
 import type { BoardCommand, Person, ServerMsg, Status } from "./net/protocol";
 import { boardModel } from "./game/boardModel";
 import { media, spotlightMedia } from "./media/MediaManager";
-import { getState, setState, toast, type ChatMsg } from "./store";
+import { chatKey, getState, setState, toast, type ChatMsg } from "./store";
 import { t } from "./i18n";
 import { chime, desktopNotify } from "./notify";
 
@@ -141,9 +141,12 @@ class Session {
       case "c": {
         const msg: ChatMsg = { id: ++this.chatId, sc: m.sc, from: m.f, to: m.to, text: m.x, ts: m.ts };
         const s = getState();
-        setState({ chat: [...s.chat.slice(-299), msg], unread: m.f === s.meId ? s.unread : s.unread + 1 });
+        const key = chatKey(m.sc, m.f);
+        const seen = m.f === s.meId || (s.chatView === key && !document.hidden);
+        setState({ chat: [...s.chat.slice(-299), msg], unread: seen ? s.unread : { ...s.unread, [key]: (s.unread[key] ?? 0) + 1 } });
         if (m.sc === "d" && m.f !== s.meId) {
           chime("dm");
+          if (!seen) toast(t("notify.dm", { name: s.roster.get(m.f)?.n ?? "?" }));
           desktopNotify(t("notify.dm", { name: s.roster.get(m.f)?.n ?? "?" }), t("notify.open"));
         }
         break;

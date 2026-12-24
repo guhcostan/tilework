@@ -43,6 +43,8 @@ export async function run(ctx) {
     const other = await joinAs(browser, "Zoe" + t);
     const p = admin.page;
     await sleep(500);
+    await p.evaluate(() => document.querySelector('.people button[aria-label^="More actions"]').click());
+    await waitFor(() => p.$(".more-acts"), { what: "more actions" });
     await audit(p, "the office (people panel)");
     await click(p, ".tabs button[aria-selected]", undefined); // toggles people off
     await p.evaluate(() => [...document.querySelectorAll(".tabs button")][1].click());
@@ -58,6 +60,11 @@ export async function run(ctx) {
     await p.evaluate(() => [...document.querySelectorAll("button")].find((b) => /settings/i.test(b.getAttribute("aria-label") ?? b.title ?? ""))?.click());
     await waitFor(() => p.$(".modal"), { what: "settings dialog" });
     await audit(p, "the settings dialog");
+    for (const tab of ["Audio and video", "General"]) {
+      await click(p, ".modal [role=tab]", tab);
+      await sleep(100);
+      await audit(p, "the settings dialog (" + tab.toLowerCase() + ")");
+    }
     const trapped = async () => {
       for (let i = 0; i < 40; i++) {
         await p.keyboard.press("Tab");

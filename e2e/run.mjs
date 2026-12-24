@@ -14,8 +14,11 @@ const EXTERNAL = process.env.TILEWORK_EXTERNAL_URL ?? "";
 const PORT = process.env.TILEWORK_TEST_PORT ?? "18080";
 process.env.TILEWORK_APP = process.env.TILEWORK_API = EXTERNAL || `http://127.0.0.1:${PORT}`;
 process.env.TILEWORK_LK_HTTP ??= "http://127.0.0.1:7880";
+// Two runs at the same time need their own TILEWORK_TEST_PORT and their own LiveKit (started beforehand on another
+// port): servers sharing one LiveKit evict each other's participants.
+const LK = new URL(process.env.TILEWORK_LK_HTTP);
 
-const all = ["proximity", "consent", "rooms", "access", "editor", "social", "admin", "a11y", "security", "resilience", "features", "spotlight", "movement", "presence", "offices", "idle"];
+const all = ["proximity", "consent", "rooms", "access", "editor", "social", "admin", "a11y", "security", "resilience", "features", "spotlight", "movement", "presence", "offices", "idle", "usability"];
 const wanted = process.argv.slice(2).length ? process.argv.slice(2) : EXTERNAL ? ["proximity", "consent", "rooms"] : all;
 
 const children = [];
@@ -28,17 +31,17 @@ if (!process.env.SKIP_BUILD && !EXTERNAL) {
   execFileSync("go", ["build", "-o", "../bin/tilework", "./cmd/tilework"], { cwd: path.join(root, "server"), stdio: "inherit" });
 }
 
-if (!EXTERNAL && !(await portOpen(7880))) {
+if (!EXTERNAL && !(await portOpen(Number(LK.port)))) {
   console.log("# starting livekit-server --dev");
-  children.push(spawn("livekit-server", ["--dev", "--bind", "127.0.0.1"], { stdio: "ignore" }));
-  for (let i = 0; i < 50 && !(await portOpen(7880)); i++) await sleep(200);
+  children.push(spawn("livekit-server", ["--dev", "--bind", "127.0.0.1", "--port", LK.port], { stdio: "ignore" }));
+  for (let i = 0; i < 50 && !(await portOpen(Number(LK.port))); i++) await sleep(200);
 }
 
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), "tilework-e2e-"));
 const ctx = { dir, server: null, async startServer() {
   const child = spawn(path.join(root, "bin/tilework"), [], {
     env: { ...process.env, TILEWORK_ENV: "dev", TILEWORK_ADDR: `127.0.0.1:${PORT}`, TILEWORK_DB: path.join(dir, "e2e.db"), TILEWORK_STATIC_DIR: path.join(root, "web/dist"),
-      TILEWORK_ALLOWED_ORIGINS: `127.0.0.1:${PORT}`, LIVEKIT_URL: "ws://127.0.0.1:7880", LIVEKIT_API_KEY: "devkey", LIVEKIT_API_SECRET: "secret",
+      TILEWORK_ALLOWED_ORIGINS: `127.0.0.1:${PORT}`, LIVEKIT_URL: `ws://${LK.host}`, LIVEKIT_API_KEY: "devkey", LIVEKIT_API_SECRET: "secret",
       TILEWORK_JOIN_RATE: "5000", TILEWORK_MEDIA_TOKEN_TTL_SECONDS: process.env.TILEWORK_MEDIA_TOKEN_TTL_SECONDS ?? "20", TILEWORK_MEDIA_RECONCILE_SECONDS: process.env.TILEWORK_MEDIA_RECONCILE_SECONDS ?? "3" },
     stdio: ["ignore", fs.openSync(path.join(dir, "server.log"), "a"), fs.openSync(path.join(dir, "server.log"), "a")],
   });

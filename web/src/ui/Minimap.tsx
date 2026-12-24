@@ -1,9 +1,10 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { session } from "../session";
 import { getState, saveSettings, useStore } from "../store";
 import { t } from "../i18n";
 
-const W = 200; // css px
+// css px; a phone gives most of its screen to the map itself
+const widthNow = () => (window.matchMedia?.("(max-width: 700px)").matches ? 120 : 200);
 
 /**
  * Overview of the whole office, redrawn 4 times a second from the world view (never per frame, never
@@ -13,6 +14,12 @@ const W = 200; // css px
 export function Minimap() {
   const enabled = useStore((s) => s.settings.minimap);
   const ref = useRef<HTMLCanvasElement>(null);
+  const [W, setW] = useState(widthNow);
+  useEffect(() => {
+    const on = () => setW(widthNow());
+    window.addEventListener("resize", on);
+    return () => window.removeEventListener("resize", on);
+  }, []);
 
   useEffect(() => {
     const k = (e: KeyboardEvent) => {
@@ -76,7 +83,7 @@ export function Minimap() {
     draw();
     const timer = window.setInterval(draw, 250);
     return () => clearInterval(timer);
-  }, [enabled]);
+  }, [enabled, W]);
 
   if (!enabled) return null;
   const click = (e: React.MouseEvent<HTMLCanvasElement>) => {

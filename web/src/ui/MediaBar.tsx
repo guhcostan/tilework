@@ -15,10 +15,15 @@ export function MediaBar({ onEnable, onSettings }: { onEnable: () => void; onSet
   const prefs = useStore((s) => s.prefs);
   const audioOnly = useStore((s) => s.settings.audioOnly);
   const err = useStore((s) => s.deviceError);
+  const roster = useStore((s) => s.roster);
+  const meId = useStore((s) => s.meId);
   const live = !!conv && conv.state === "live" || !!spotlight?.me && spotlight.state === "live";
 
   const micOn = live ? mic : prefs.micOn;
   const camOn = live ? cam : prefs.camOn;
+
+  const others = (conv?.members ?? []).filter((id) => id !== meId).map((id) => roster.get(id)?.n ?? "?");
+  const names = others.length > 3 ? t("conv.more", { names: others.slice(0, 2).join(", "), count: others.length - 2 }) : others.join(", ");
 
   const toggleMic = () => {
     savePrefs({ micOn: !micOn });
@@ -37,7 +42,7 @@ export function MediaBar({ onEnable, onSettings }: { onEnable: () => void; onSet
           {conv.state === "connecting" && t("media.connecting")}
           {conv.state === "reconnecting" && t("media.reconnecting")}
           {conv.state === "failed" && t("media.failed")}
-          {conv.state === "live" && <><i className="rec" /> {t("media.live")} · {conv.kind === "r" ? t("conv.room", { name: conv.name }) : t("chat.conversation")}</>}
+          {conv.state === "live" && <><i className="rec" /> {t("media.live")} · {conv.kind === "r" ? t("conv.room", { name: conv.name }) : names ? t("conv.with", { names }) : t("chat.conversation")}</>}
         </div>
       )}
       <div className="bar-row">

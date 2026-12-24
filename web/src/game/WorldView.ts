@@ -256,6 +256,15 @@ export class WorldView {
   // ---- input ----
   private key(e: KeyboardEvent, down: boolean) {
     const el = e.target as HTMLElement | null;
+    const map: Record<string, string> = { arrowleft: "l", a: "l", arrowright: "r", d: "r", arrowup: "u", w: "u", arrowdown: "d", s: "d" };
+    if (!down) {
+      // A release always counts, wherever the focus went meanwhile: otherwise opening the chat or a
+      // dialog with a key held leaves the avatar walking.
+      if (e.key === "Shift") this.setRunHeld(false);
+      const held = map[e.key.toLowerCase()];
+      if (held && this.keys.delete(held)) this.applyKeys();
+      return;
+    }
     if (el && (el.tagName === "INPUT" || el.tagName === "TEXTAREA" || el.tagName === "SELECT" || el.isContentEditable)) return;
     if (e.key === "Shift") {
       this.setRunHeld(down);
@@ -290,12 +299,10 @@ export class WorldView {
       this.hooks.onHand?.();
       return;
     }
-    const map: Record<string, string> = { arrowleft: "l", a: "l", arrowright: "r", d: "r", arrowup: "u", w: "u", arrowdown: "d", s: "d" };
     const m = map[k];
     if (!m) return;
     e.preventDefault();
-    if (down) this.keys.add(m);
-    else this.keys.delete(m);
+    this.keys.add(m);
     this.applyKeys();
   }
 
