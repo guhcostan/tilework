@@ -4,6 +4,7 @@
 export const PET_GAP = 20; // px along the owner's trail between the owner's feet and the pet
 export const PET_SNAP = 140; // px: an owner jump farther than this reseeds the trail (portal, teleport)
 const SETTLE_MS = 500; // owner still this long: a pet hidden behind them strolls to their side
+const MIN_REST = PET_GAP * 0.7; // px in a straight line: a right-angle corner still leaves the pet this far away
 const STROLL = 45; // px/s for that little walk
 
 export interface PetState {
@@ -69,8 +70,9 @@ export function followOwner(s: PetState, ox: number, oy: number, odir: number, o
     ay = by;
   }
   if (cut > 2) tr.splice(0, cut - 2); // keep one point behind the spot
-  if (still && hiddenShare(gx, gy, ox, oy) > 0.25) {
-    // the spot is behind the owner (they face the camera): sit beside them instead. The trail now ends
+  if (still && (hiddenShare(gx, gy, ox, oy) > 0.25 || Math.hypot(gx - ox, gy - oy) < MIN_REST)) {
+    // the spot is behind the owner (they face the camera), or too close because the trail folds back on
+    // itself (a correction pulled the owner back as they stopped): sit beside them instead. The trail now ends
     // at that side spot, so when the owner walks off the pet leaves from there without a jump.
     const side = s.px >= ox ? 1 : -1;
     for (const sx of [ox + side * PET_GAP, ox - side * PET_GAP]) {
