@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { AvatarEditor } from "./AvatarEditor";
-import { saveAvatar, setState, useStore } from "../store";
-import { t } from "../i18n";
+import { saveAvatar, saveLocale, setState, useStore } from "../store";
+import { LOCALES, localeLabel, resolveLocale, t } from "../i18n";
 
 export function JoinScreen() {
   const av = useStore((s) => s.myAvatar);
@@ -11,6 +11,7 @@ export function JoinScreen() {
   const notice = useStore((s) => s.notice);
   const demo = useStore((s) => s.demo);
   const open = useStore((s) => s.openJoin);
+  const locale = useStore((s) => s.settings.locale);
   const invite = new URLSearchParams(location.search).get("invite") ?? "";
 
   const submit = async (e: React.FormEvent) => {
@@ -48,10 +49,18 @@ export function JoinScreen() {
         )}
         {!open && !invite && !demo && <p className="error" role="note">{t("join.needInvite")}</p>}
         <p className="muted">{t("join.subtitle")}</p>
-        <label className="field">
-          <span>{t("join.name")}</span>
-          <input autoFocus maxLength={24} value={name} onChange={(e) => setName(e.target.value)} />
-        </label>
+        <div className="join-fields">
+          <label className="field">
+            <span>{t("settings.language")}</span>
+            <select value={resolveLocale(locale) ?? "en"} onChange={(e) => saveLocale(resolveLocale(e.target.value) ?? "en")}>
+              {LOCALES.map((l) => <option key={l} value={l}>{localeLabel(l)}</option>)}
+            </select>
+          </label>
+          <label className="field">
+            <span>{t("join.name")}</span>
+            <input autoFocus maxLength={24} value={name} onChange={(e) => setName(e.target.value)} />
+          </label>
+        </div>
         <AvatarEditor value={av} onChange={saveAvatar} />
         {err && <p className="error" role="alert">{err}</p>}
         <button className="primary" disabled={busy || !name.trim()}>{t("join.enter")}</button>

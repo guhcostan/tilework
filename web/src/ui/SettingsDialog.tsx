@@ -1,11 +1,11 @@
 import { useState } from "react";
 import { activeMedia, media, spotlightMedia } from "../media/MediaManager";
 import { session } from "../session";
-import { saveAvatar, saveSettings, toast, useStore } from "../store";
+import { saveAvatar, saveLocale, saveSettings, toast, useStore } from "../store";
 import type { AvatarSpec } from "../net/protocol";
 import { AvatarEditor } from "./AvatarEditor";
 import { askNotifyPermission } from "../notify";
-import { t } from "../i18n";
+import { LOCALES, localeLabel, resolveLocale, t } from "../i18n";
 import { Modal } from "./Modal";
 
 const TABS = ["profile", "media", "general"] as const;
@@ -17,6 +17,7 @@ export function SettingsDialog({ onClose, onDevices }: { onClose: () => void; on
   const meId = useStore((x) => x.meId);
   const myName = useStore((x) => x.roster.get(x.meId)?.n ?? "");
   const myAvatar = useStore((x) => x.myAvatar);
+  const locale = useStore((x) => x.settings.locale);
   const [name, setName] = useState(myName);
   const [avatar, setAvatar] = useState<AvatarSpec>(useStore((x) => x.roster.get(x.meId)?.av) ?? myAvatar);
   const saveProfile = async () => {
@@ -53,6 +54,12 @@ export function SettingsDialog({ onClose, onDevices }: { onClose: () => void; on
         </label>
       </>}
       {tab === "general" && <>
+        <label className="field">
+          <span>{t("settings.language")}</span>
+          <select value={resolveLocale(locale) ?? "en"} onChange={(e) => saveLocale(resolveLocale(e.target.value) ?? "en")}>
+            {LOCALES.map((l) => <option key={l} value={l}>{localeLabel(l)}</option>)}
+          </select>
+        </label>
         <label className="check">
           <input type="checkbox" checked={s.sounds} onChange={(e) => saveSettings({ sounds: e.target.checked })} />
           <span>{t("settings.sounds")}</span>

@@ -37,6 +37,33 @@ export async function run(ctx) {
     await anon.waitForSelector(".join-card");
     await audit(anon, "the join screen");
     check("the page declares its language", (await anon.evaluate(() => document.documentElement.lang)) === "en");
+    await anon.goto(APP + "/?lang=zh-CN&invite=fixture", { waitUntil: "domcontentloaded" });
+    await anon.waitForSelector(".join-card select");
+    check("Chinese join screen declares its language and translates the heading", await anon.evaluate(() =>
+      document.documentElement.lang === "zh-CN" && /\p{Script=Han}/u.test(document.querySelector(".join-card h1").textContent)));
+    await audit(anon, "the Simplified Chinese join screen");
+    await anon.click(".pet-chip:nth-child(2)");
+    await anon.waitForSelector(".ae-preview canvas:nth-child(2)");
+    for (const [width, height] of [[1152, 730], [800, 450], [390, 844]]) {
+      await anon.setViewport({ width, height });
+      check("avatar and pet fit and the submit button is reachable at " + width, await anon.evaluate(() => {
+        const frame = document.querySelector(".ae-preview").getBoundingClientRect();
+        const inside = [...document.querySelectorAll(".ae-preview canvas")].every((canvas) => {
+          const r = canvas.getBoundingClientRect();
+          return r.left >= frame.left && r.right <= frame.right && r.top >= frame.top && r.bottom <= frame.bottom;
+        });
+        const join = document.querySelector(".join");
+        join.scrollTop = join.scrollHeight;
+        const button = document.querySelector(".join-card .primary").getBoundingClientRect();
+        return inside && join.scrollWidth <= join.clientWidth && button.top >= 0 && button.bottom <= innerHeight + 1;
+      }));
+    }
+    await anon.setViewport({ width: 1280, height: 720 });
+    await anon.select(".join-card select", "en");
+    await anon.reload();
+    await anon.waitForSelector(".join-card select");
+    check("changing language survives reload and preserves the invite", await anon.evaluate(() =>
+      document.documentElement.lang === "en" && new URLSearchParams(location.search).get("invite") === "fixture"));
 
     // ---- office
     const admin = await joinAs(browser, "Admin", { cookie: ctx.adminCookie });

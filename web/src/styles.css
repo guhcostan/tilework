@@ -22,9 +22,18 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px s
 .boot { height: 100%; background: var(--bg); }
 
 /* join */
-.join { min-height: 100%; display: grid; place-items: center; padding: 24px; background: radial-gradient(circle at 20% 10%, #2b2550, var(--bg) 55%); overflow: auto; }
-.join-card { width: min(520px, 100%); background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 28px; display: grid; gap: 14px; box-shadow: 0 20px 60px #0008; }
+.join { height: 100%; display: grid; grid-template-columns: minmax(0, 1fr); place-items: center; padding: 16px; background: radial-gradient(circle at 20% 10%, #2b2550, var(--bg) 55%); overflow: auto; }
+.join-card { width: min(660px, 100%); background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: clamp(14px, 3vw, 24px); display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; box-shadow: 0 20px 60px #0008; }
 .join-card p { margin: 0; }
+.join-fields { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 12px; }
+.join-fields .field, .join-fields input, .join-fields select { min-width: 0; min-height: 38px; }
+@media (min-width: 511px) and (max-height: 700px) {
+  .join-card { padding: 16px; gap: 8px; }
+  .join-card .ae-controls { gap: 6px; }
+}
+@media (max-width: 420px) {
+  .join-fields { grid-template-columns: minmax(0, 1fr); }
+}
 .join-card h1 { margin: 0; font-size: 26px; letter-spacing: 0.2px; }
 .field { display: grid; gap: 6px; font-size: 13px; color: var(--muted); }
 .field input, .field select, .search, .composer input { background: #120f24; border: 1px solid var(--line); border-radius: 8px; padding: 9px 11px; color: var(--ink); width: 100%; }
@@ -35,8 +44,14 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px s
 .btn:hover { background: #2d2752; }
 
 /* avatar editor */
-.avatar-editor { display: grid; grid-template-columns: 110px 1fr; gap: 16px; align-items: start; }
+.avatar-editor { display: grid; grid-template-columns: 144px minmax(0, 1fr); gap: 16px; align-items: start; }
 .ae-preview { background: #120f24; border: 1px solid var(--line); border-radius: 12px; display: flex; justify-content: center; align-items: flex-end; gap: 6px; padding: 12px 0; }
+.avatar-editor, .ae-controls, .ae-row { min-width: 0; }
+.ae-preview { min-height: 134px; }
+@media (max-width: 510px) {
+  .avatar-editor { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .ae-preview { justify-self: center; width: min(100%, 180px); }
+}
 .chips.pets { gap: 4px; }
 .pet-chip { display: inline-flex; align-items: center; gap: 4px; }
 .run-toggle.on { outline: 2px solid var(--amber); }

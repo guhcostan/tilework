@@ -1,7 +1,7 @@
 import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import { session } from "../session";
 import { chatKey, getState, setState, useStore } from "../store";
-import { t, type Key } from "../i18n";
+import { getLocale, t, type Key } from "../i18n";
 import { AvatarCanvas } from "./AvatarEditor";
 import { dayOf, splitLinks } from "./chatText";
 import { ChatIcon, MoreIcon, SendIcon, UsersIcon } from "./Icons";
@@ -106,7 +106,7 @@ function People({ onDm, onInvite }: { onDm: (id: number) => void; onInvite: () =
               <AvatarCanvas av={p.av} size={2} />
               <div className="who">
                 <span className="nm" title={p.n}>{p.n}{p.id === me && <em> ({t("hud.you")})</em>}{p.h === 1 && <span role="img" aria-label={t("hand.raised")}> ✋</span>}</span>
-                <span className="st"><i className="dot" style={{ background: statusColor[p.s] }} />{t(("status." + p.s) as Key)}{p.r === "admin" ? " · admin" : ""}</span>
+                <span className="st"><i className="dot" style={{ background: statusColor[p.s] }} />{t(("status." + p.s) as Key)}{p.r === "admin" ? " · " + t("roster.admin") : ""}</span>
                 {p.m && <span className="note" title={p.m}>{p.m}</span>}
               </div>
               {p.id !== me && p.s !== "offline" && (
@@ -139,8 +139,8 @@ function People({ onDm, onInvite }: { onDm: (id: number) => void; onInvite: () =
   );
 }
 
-const clock = (ts: number) => new Date(ts).toLocaleTimeString("en", { hour: "numeric", minute: "2-digit" });
-const dayName = (ts: number) => (dayOf(ts) === dayOf(Date.now()) ? t("chat.today") : new Date(ts).toLocaleDateString("en", { weekday: "short", month: "short", day: "numeric" }));
+const clock = (ts: number) => new Date(ts).toLocaleTimeString(getLocale(), { hour: "numeric", minute: "2-digit" });
+const dayName = (ts: number) => (dayOf(ts) === dayOf(Date.now()) ? t("chat.today") : new Date(ts).toLocaleDateString(getLocale(), { weekday: "short", month: "short", day: "numeric" }));
 
 function Chat({ scope, setScope, focus, onFocused }: { scope: Scope; setScope: (s: Scope) => void; focus: number; onFocused: () => void }) {
   const chat = useStore((s) => s.chat);

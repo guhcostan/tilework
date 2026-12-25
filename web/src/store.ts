@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from "react";
 import type { AvatarSpec, ObjectReply, Person, Prop, Role, Status } from "./net/protocol";
+import { setLocale, stripLangParam, type Locale } from "./i18n";
 
 export interface ChatMsg {
   id: number;
@@ -30,6 +31,7 @@ export interface Settings {
   sounds: boolean;
   notify: boolean;
   minimap: boolean;
+  locale: Locale;
 }
 
 export interface MediaPrefs {
@@ -112,7 +114,7 @@ const initial: State = {
   chat: [],
   unread: {},
   chatView: "",
-  settings: load<Settings>("tilework.settings", { eco: false, maxVideos: 6, audioOnly: false, debug: false, sounds: true, notify: false, minimap: true }),
+  settings: load<Settings>("tilework.settings", { eco: false, maxVideos: 6, audioOnly: false, debug: false, sounds: true, notify: false, minimap: true, locale: "en" }),
   prefs: load<MediaPrefs>("tilework.prefs", { micOn: true, camOn: false, micId: "", camId: "", spkId: "" }),
   mic: false,
   cam: false,
@@ -158,8 +160,16 @@ export function useStore<T>(sel: (s: State) => T): T {
 
 export function saveSettings(s: Partial<Settings>) {
   const settings = { ...state.settings, ...s };
-  localStorage.setItem("tilework.settings", JSON.stringify(settings));
+  try { localStorage.setItem("tilework.settings", JSON.stringify(settings)); } catch { /* Keep preferences in memory if storage is full. */ }
   setState({ settings });
+}
+export function saveLocale(locale: Locale) {
+  setLocale(locale);
+  if (getState().settings.locale !== locale) saveSettings({ locale });
+  if (typeof location !== "undefined" && typeof history !== "undefined") {
+    const search = stripLangParam(location.search);
+    if (search !== location.search) history.replaceState(history.state, "", location.pathname + search + location.hash);
+  }
 }
 export function savePrefs(p: Partial<MediaPrefs>) {
   const prefs = { ...state.prefs, ...p };
