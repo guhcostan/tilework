@@ -54,7 +54,7 @@ Scenario A (no media) up to 1,000 bots and a 500-client reconnect storm, with th
 - **Moderation is minimal:** admins can remove members and revoke invites, but there is no ban list, temporary mute, reporting flow or content moderation; the audit log is not tamper-proof.
 - **Accessibility:** only the automated axe-core audit and keyboard checks were run. The game canvas is not operable with a screen reader and nobody has tested with NVDA, VoiceOver or JAWS.
 - **Cost numbers:** only the formula and `bench/cost.py` exist; no prices were verified.
-- Only English is shipped (the i18n dictionary mechanism exists for more locales).
+- The web client ships English and Simplified Chinese. Append `?lang=zh-CN` to the office URL (or `&lang=zh-CN` to an invite) to try Chinese. Names, messages and office content stay as authored.
 
 ## Roadmap
 

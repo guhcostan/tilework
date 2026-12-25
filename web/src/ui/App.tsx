@@ -1,9 +1,11 @@
-import { useEffect } from "react";
+import { useEffect, useSyncExternalStore } from "react";
 import { JoinScreen } from "./JoinScreen";
 import { OfficeScreen } from "./OfficeScreen";
 import { setState, useStore } from "../store";
+import { getLocale, subscribeLocale } from "../i18n";
 
 export function App() {
+  useSyncExternalStore(subscribeLocale, getLocale);
   const phase = useStore((s) => s.phase);
   useEffect(() => {
     fetch("/api/me")

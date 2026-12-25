@@ -37,6 +37,16 @@ export async function run(ctx) {
     await anon.waitForSelector(".join-card");
     await audit(anon, "the join screen");
     check("the page declares its language", (await anon.evaluate(() => document.documentElement.lang)) === "en");
+    await anon.goto(APP + "/?lang=zh-CN&invite=fixture", { waitUntil: "domcontentloaded" });
+    await anon.waitForSelector(".join-card select");
+    check("Chinese join screen declares its language and translates the heading", await anon.evaluate(() =>
+      document.documentElement.lang === "zh-CN" && /\p{Script=Han}/u.test(document.querySelector(".join-card h1").textContent)));
+    await audit(anon, "the Simplified Chinese join screen");
+    await anon.select(".join-card select", "en");
+    await anon.reload();
+    await anon.waitForSelector(".join-card select");
+    check("changing language survives reload and preserves the invite", await anon.evaluate(() =>
+      document.documentElement.lang === "en" && new URLSearchParams(location.search).get("invite") === "fixture"));
 
     // ---- office
     const admin = await joinAs(browser, "Admin", { cookie: ctx.adminCookie });

@@ -49,7 +49,7 @@ export function AvatarEditor({ value, onChange }: { value: AvatarSpec; onChange:
           <div className="chips">
             {HAIR_STYLES.map((n, i) => (
               <button key={n} type="button" className={"chip" + (value.hs === i ? " on" : "")} onClick={() => set({ hs: i })}>
-                {n}
+                {t(`hair.${n}`)}
               </button>
             ))}
           </div>

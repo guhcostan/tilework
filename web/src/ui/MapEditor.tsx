@@ -3,7 +3,7 @@ import { session } from "../session";
 import { cloneMap, computeSolid, propSize, PROP_TYPES, toWire } from "../game/mapModel";
 import type { MapData } from "../net/protocol";
 import { toast, useStore } from "../store";
-import { t } from "../i18n";
+import { serverErrorText, t } from "../i18n";
 
 type Tool = "wall" | "prop" | "erase" | "room" | "unroom" | "desk" | "content";
 const INTERACTIVE = ["note", "embed", "image", "portal", "whiteboard", "spotlight"];
@@ -181,7 +181,7 @@ export function MapEditor({ onClose }: { onClose: () => void }) {
     const r = await fetch("/api/map", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(toWire(d)) });
     if (!r.ok) {
       const j = (await r.json().catch(() => ({}))) as { error?: string };
-      toast(`${t("editor.saveError")}: ${j.error ?? r.status}`);
+      toast(`${t("editor.saveError")}: ${j.error ? serverErrorText(j.error) : r.status}`);
       return;
     }
     original.current = cloneMap(d); // now the saved version
@@ -202,7 +202,7 @@ export function MapEditor({ onClose }: { onClose: () => void }) {
         {tool === "prop" && (
           <label className="field"><span>{t("editor.object")}</span>
             <select value={propType} onChange={(e) => setPropType(e.target.value)}>
-              {PROP_TYPES.map((p) => <option key={p.t} value={p.t}>{p.label}</option>)}
+              {PROP_TYPES.map((p) => <option key={p.t} value={p.t}>{t(p.labelKey)}</option>)}
             </select>
           </label>
         )}

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { AvatarEditor } from "./AvatarEditor";
-import { saveAvatar, setState, useStore } from "../store";
-import { t } from "../i18n";
+import { saveAvatar, saveLocale, setState, useStore } from "../store";
+import { LOCALES, apiError, localeLabel, resolveLocale, t } from "../i18n";
 
 export function JoinScreen() {
   const av = useStore((s) => s.myAvatar);
@@ -10,6 +10,7 @@ export function JoinScreen() {
   const [err, setErr] = useState("");
   const notice = useStore((s) => s.notice);
   const demo = useStore((s) => s.demo);
+  const locale = useStore((s) => s.settings.locale);
   const invite = new URLSearchParams(location.search).get("invite") ?? "";
 
   const submit = async (e: React.FormEvent) => {
@@ -19,7 +20,12 @@ export function JoinScreen() {
     setErr("");
     try {
       const r = await fetch("/api/join", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name: name.trim(), avatar: av, invite }) });
-      if (!r.ok) throw new Error(String(r.status));
+      if (!r.ok) {
+        const j = (await r.json().catch(() => ({}))) as { error?: string };
+        setErr(apiError(j.error, "join.error"));
+        setBusy(false);
+        return;
+      }
       if (invite) history.replaceState(null, "", location.pathname); // do not keep the invite token in the address bar
       localStorage.setItem("tilework.name", name.trim());
       setState({ phase: "play" });
@@ -42,6 +48,12 @@ export function JoinScreen() {
           </div>
         )}
         <p className="muted">{t("join.subtitle")}</p>
+        <label className="field">
+          <span>{t("settings.language")}</span>
+          <select value={resolveLocale(locale) ?? "en"} onChange={(e) => saveLocale(resolveLocale(e.target.value) ?? "en")}>
+            {LOCALES.map((l) => <option key={l} value={l}>{localeLabel(l)}</option>)}
+          </select>
+        </label>
         <label className="field">
           <span>{t("join.name")}</span>
           <input autoFocus maxLength={24} value={name} onChange={(e) => setName(e.target.value)} />

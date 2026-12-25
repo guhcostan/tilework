@@ -174,6 +174,7 @@ Planned next: breakout rooms, a stage, audio-only areas set by administrators an
 
 | Area | State |
 | --- | --- |
+| Web client languages | English (default) and Simplified Chinese. Open the office with `?lang=zh-CN` to try it. |
 | Tilework identity: app, site, module, CLI, configuration, metrics and deployment names | **renamed and verified locally**; see [Status](docs/status.md#tilework-rename) and [migration instructions](deploy/README.md#upgrading-to-tilework) |
 | Go tests (world rules, proximity groups, dead reckoning, map reload, store, media tokens and reconciliation), also with the race detector | **pass** |
 | Real-browser suite (Chrome + real LiveKit): proximity calls with real audio/video RTP, consent and busy, private rooms, screen share, invites and admin-only actions, map editor, chat and profile, token replay/tamper/expiry attacks, reconnection and restart persistence, member administration, an automated accessibility audit (axe-core), reactions/objects/follow/portals/lockable rooms/whiteboards, spotlight broadcasts with real RTP, running and walk-to, pets, shared-screen view controls, waves, raised hands, status notes, the minimap and the touch pad, administrator announcements, the shortcuts help, per-person call volume and private offices (assign, knock, let in, shared call) | **pass** |
@@ -207,7 +208,7 @@ scripts/  local development stack
 
 ## Contributing
 
-Issues, careful bug reports, tests and measurements are all welcome. Read [CONTRIBUTING](docs/contributing.md) and [AGENTS.md](AGENTS.md) (also useful for humans) first. Everything in the repository is written in **English**. Found a security problem? Follow [SECURITY.md](SECURITY.md) instead of opening a public issue.
+Issues, careful bug reports, tests and measurements are all welcome. Read [CONTRIBUTING](docs/contributing.md) and [AGENTS.md](AGENTS.md) (also useful for humans) first. Use **English** for code, documentation and discussions. Translations belong in the UI dictionary. Found a security problem? Follow [SECURITY.md](SECURITY.md) instead of opening a public issue.
 
 Using it with your team? Tell us how in an issue: real use cases decide what gets built next.
 

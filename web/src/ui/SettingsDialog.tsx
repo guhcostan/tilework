@@ -1,11 +1,11 @@
 import { useState } from "react";
 import { activeMedia, media, spotlightMedia } from "../media/MediaManager";
 import { session } from "../session";
-import { saveAvatar, saveSettings, toast, useStore } from "../store";
+import { saveAvatar, saveLocale, saveSettings, toast, useStore } from "../store";
 import type { AvatarSpec } from "../net/protocol";
 import { AvatarEditor } from "./AvatarEditor";
 import { askNotifyPermission } from "../notify";
-import { t } from "../i18n";
+import { LOCALES, localeLabel, resolveLocale, t } from "../i18n";
 import { Modal } from "./Modal";
 
 export function SettingsDialog({ onClose }: { onClose: () => void }) {
@@ -13,6 +13,7 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
   const meId = useStore((x) => x.meId);
   const myName = useStore((x) => x.roster.get(x.meId)?.n ?? "");
   const myAvatar = useStore((x) => x.myAvatar);
+  const locale = useStore((x) => x.settings.locale);
   const [name, setName] = useState(myName);
   const [avatar, setAvatar] = useState<AvatarSpec>(useStore((x) => x.roster.get(x.meId)?.av) ?? myAvatar);
   const saveProfile = async () => {
@@ -32,6 +33,12 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
           <button className="btn" onClick={saveProfile} disabled={!name.trim()}>{t("settings.saveProfile")}</button>
         </div>
       )}
+      <label className="field">
+        <span>{t("settings.language")}</span>
+        <select value={resolveLocale(locale) ?? "en"} onChange={(e) => saveLocale(resolveLocale(e.target.value) ?? "en")}>
+          {LOCALES.map((l) => <option key={l} value={l}>{localeLabel(l)}</option>)}
+        </select>
+      </label>
       <label className="check">
         <input type="checkbox" checked={s.eco} onChange={(e) => { saveSettings({ eco: e.target.checked, maxVideos: e.target.checked ? Math.min(s.maxVideos, 3) : s.maxVideos }); session.setEco(e.target.checked); media.applySubscriptions(); }} />
         <span>{t("settings.eco")}<small className="muted"> — {t("settings.ecoHint")}</small></span>
