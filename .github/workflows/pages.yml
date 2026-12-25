@@ -17,12 +17,8 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  pick:
-    uses: guhcostan/ci-fallback/.github/workflows/pick.yml@main
-
   build:
-    needs: pick
-    runs-on: ${{ needs.pick.outputs.local == 'true' && github.run_attempt == '1' && fromJSON('["self-hosted","macOS","ARM64"]') || 'ubuntu-latest' }}
+    runs-on: ubuntu-latest
     outputs:
       indexnow: ${{ steps.indexnow.outputs.payload }}
     steps:
@@ -52,8 +48,8 @@ jobs:
           path: site/dist
 
   deploy:
-    needs: [pick, build]
-    runs-on: ${{ needs.pick.outputs.local == 'true' && github.run_attempt == '1' && fromJSON('["self-hosted","macOS","ARM64"]') || 'ubuntu-latest' }}
+    needs: build
+    runs-on: ubuntu-latest
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
