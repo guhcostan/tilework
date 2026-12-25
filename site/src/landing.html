@@ -3,7 +3,7 @@
     <div class="wrap hero-grid">
       <div class="hero-copy">
         <p class="eyebrow">Open source · Self-hosted · Alpha</p>
-        <h1>Your team's <span class="teal">virtual office</span>, in pixel art. Light on every resource.</h1>
+        <h1>The open source <span class="teal">virtual office</span> for your team, in pixel art.</h1>
         <p class="lead">Tilework is an open source alternative to Gather for remote teams: walk around a 2D map, bump into teammates and talk with proximity audio and video. Built with Go, PixiJS and LiveKit, and designed from day one to be cheap to host yourself.</p>
         <div class="cta">
           <a class="btn primary" href="{{DEMO}}" rel="noopener">Try the live demo</a>
@@ -131,7 +131,7 @@
         <p class="more"><a href="docs/proximity-and-media/">How groups form →</a></p>
       </div>
       <div class="cast-box">
-        <img src="assets/cast.png" alt="Six pixel-art avatars with different skin tones, hairstyles and outfits" width="1000" height="208" loading="lazy">
+        <img src="assets/cast.png" alt="Six pixel-art avatars with different skin tones, hairstyles and outfits" width="1008" height="208" loading="lazy">
         <img class="walk" src="assets/walk.gif" alt="A pixel-art avatar walking down, left, right and up" width="720" height="256" loading="lazy">
         <p class="caption">Procedural avatars drawn by the game itself: skin, hairstyle, hair colour, shirt and trousers.</p>
       </div>
@@ -182,6 +182,23 @@ docker compose -f deploy/docker-compose.local.yml up --build
 # open http://localhost:8080 in two browser profiles</code></pre></div>
       <p>For a real server, the production Compose file adds automatic HTTPS (Caddy), a LiveKit media server and invite-only joins, using the prebuilt image for amd64 and arm64. To hack on the code, <code>./scripts/dev.sh</code> starts LiveKit, the Go server and Vite.</p>
       <p class="more"><a href="docs/self-hosting/">Production guide →</a> &nbsp; <a href="docs/getting-started/">Development setup →</a></p>
+    </div>
+  </section>
+
+  <section id="compare" class="section">
+    <div class="wrap">
+      <h2>Tilework or Gather?</h2>
+      <p class="sub">Gather is a finished commercial service. Tilework is alpha software you own. Pick by what matters to your team.</p>
+      <div class="table-wrap prose"><table>
+        <thead><tr><td></td><th scope="col">Tilework</th><th scope="col">Gather</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Price</th><td>Free; you pay for your server</td><td>From $12 per member a month, billed yearly (checked December 2026)</td></tr>
+          <tr><th scope="row">Where it runs</th><td>Your own server, with Docker</td><td>Gather's cloud</td></tr>
+          <tr><th scope="row">Source code</th><td>Open, AGPL-3.0</td><td>Closed</td></tr>
+          <tr><th scope="row">Maturity</th><td>Alpha, large-office capacity not established</td><td>Commercial product with support</td></tr>
+        </tbody>
+      </table></div>
+      <p class="more"><a href="docs/gather-alternative/">Compare all the open source Gather alternatives →</a></p>
     </div>
   </section>
 

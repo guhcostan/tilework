@@ -23,6 +23,8 @@ jobs:
   build:
     needs: pick
     runs-on: ${{ needs.pick.outputs.local == 'true' && github.run_attempt == '1' && fromJSON('["self-hosted","macOS","ARM64"]') || 'ubuntu-latest' }}
+    outputs:
+      indexnow: ${{ steps.indexnow.outputs.payload }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -39,6 +41,11 @@ jobs:
           pnpm install --frozen-lockfile
           node build.mjs
           node check.mjs
+      - name: List the pages that changed since the last deploy
+        id: indexnow
+        working-directory: site
+        continue-on-error: true
+        run: echo "payload=$(node indexnow.mjs)" >> "$GITHUB_OUTPUT"
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
         with:
@@ -53,3 +60,14 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v5
+      # Bing, Yandex and others take part. Google does not use IndexNow; it reads the sitemap.
+      # A failure here never fails the deploy.
+      - name: Tell search engines about the changed pages (IndexNow)
+        if: needs.build.outputs.indexnow != ''
+        continue-on-error: true
+        env:
+          PAYLOAD: ${{ needs.build.outputs.indexnow }}
+        run: |
+          curl -sS --fail-with-body --max-time 30 -w '\nHTTP %{http_code}\n' \
+            -H 'Content-Type: application/json; charset=utf-8' \
+            --data-binary "$PAYLOAD" https://api.indexnow.org/indexnow

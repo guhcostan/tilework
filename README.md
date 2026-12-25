@@ -131,7 +131,7 @@ More in the [getting started guide](docs/getting-started.md), including every en
 
 ## FAQ
 
-**Is it an open source Gather alternative?** It is an independent, AGPL-3.0 project inspired by the classic Gather experience, with no affiliation and no shared code, maps, sprites or branding. If you want a 2D virtual office with proximity video that you host and inspect yourself, that is the use case.
+**Is it an open source Gather alternative?** It is an independent, AGPL-3.0 project inspired by the classic Gather experience, with no affiliation and no shared code, maps, sprites or branding. If you want a 2D virtual office with proximity video that you host and inspect yourself, that is the use case. [How it compares](docs/gather-alternative.md) with WorkAdventure, SkyOffice, Open Office For All and Gather itself.
 
 **What does it cost?** Nothing but the machine. No paid service is required, and the public demo runs on a free 1 GB VM.
 

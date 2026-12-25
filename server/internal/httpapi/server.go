@@ -226,10 +226,29 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("PUT /api/profile", s.putProfile)
 	mux.HandleFunc("GET /api/me", s.me)
 	mux.HandleFunc("GET /ws", s.ws)
+	mux.HandleFunc("GET /robots.txt", robots)
 	if s.cfg.StaticDir != "" {
 		mux.Handle("/", spa(s.cfg.StaticDir))
 	}
+	if !s.cfg.Demo {
+		return secureHeaders(noindex(mux))
+	}
 	return secureHeaders(mux)
+}
+
+// noindex keeps a private office, and any invite token in a shared link, out of search results.
+func noindex(h http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("X-Robots-Tag", "noindex")
+		h.ServeHTTP(w, r)
+	})
+}
+
+// robots lets crawlers fetch pages on purpose: one that is blocked here never sees noindex and may
+// still list the bare URL.
+func robots(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Content-Type", "text/plain; charset=utf-8")
+	w.Write([]byte("User-agent: *\nDisallow: /api/\n"))
 }
 
 func secureHeaders(h http.Handler) http.Handler {

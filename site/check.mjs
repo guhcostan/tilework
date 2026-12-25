@@ -53,6 +53,13 @@ for (const f of html) {
     if (canonical !== urlOf(f)) fail(f, "canonical " + canonical + " != " + urlOf(f));
     if (meta(src, "property", "og:url") !== urlOf(f)) fail(f, "og:url missing or wrong");
   }
+  const plainTitle = decode(title ?? "");
+  if (plainTitle.length > 65 && !f.includes(path.sep + "docs" + path.sep + "0")) fail(f, "title is cut in search results (" + plainTitle.length + " > 65): " + plainTitle);
+  if (!is404 && !/max-image-preview:large/.test(meta(src, "name", "robots") ?? "")) fail(f, "robots meta does not allow large image previews");
+  const h1 = [...src.matchAll(/<h1[ >]/g)].length;
+  if (h1 !== 1) fail(f, h1 + " <h1> elements (want 1)");
+  const levels = [...src.matchAll(/<h([1-6])[ >]/g)].map((m) => +m[1]);
+  if (levels[0] !== 1) fail(f, "the first heading is h" + levels[0] + ", not h1");
   const img = meta(src, "property", "og:image") ?? "";
   if (!img.startsWith("https://")) fail(f, "og:image is not absolute: " + img);
   else if (!fs.existsSync(path.join(DIST, img.slice(SITE.length)))) fail(f, "og:image file missing: " + img);
@@ -86,6 +93,20 @@ for (const f of html) {
 
 const landing = ld.get(path.join(DIST, "index.html"));
 for (const t of ["SoftwareApplication", "SoftwareSourceCode", "WebSite"]) if (!landing?.types.has(t)) fail("index.html", "JSON-LD " + t + " missing");
+const appLd = landing?.blocks.find((b) => b["@type"] === "SoftwareApplication");
+// One entity for the project: every page points at the landing page's nodes by @id.
+if (!appLd?.["@id"]) fail("index.html", "SoftwareApplication has no @id");
+for (const w of ["open source", "self-hosted", "gather alternative"]) if (![...titles].some(([t, p]) => p === "index.html" && t.toLowerCase().includes(w))) fail("index.html", "title lacks \"" + w + "\"");
+if (!landing?.src.includes("href=\"docs/gather-alternative/\"")) fail("index.html", "no link to the comparison page");
+if (!/<link rel="preload" as="image" href="[^"]*map\.png"/.test(landing?.src ?? "")) fail("index.html", "the hero background is not preloaded");
+for (const [f, v] of ld) {
+  const article = v.blocks.find((b) => b["@type"] === "TechArticle");
+  if (!article) continue;
+  if (!article.author) fail(f, "TechArticle has no author");
+  if (article.about?.["@id"] !== appLd?.["@id"]) fail(f, "TechArticle is not about the landing page's SoftwareApplication");
+  // Search engines ask for the date in the markup to be the one people see.
+  if (article.dateModified && !v.src.includes("<time datetime=\"" + article.dateModified + "\"")) fail(f, "dateModified is not visible on the page");
+}
 const faqFile = path.join(DIST, "docs/faq/index.html");
 const faq = ld.get(faqFile);
 if (!faq) fail(faqFile, "FAQ page missing");
@@ -103,6 +124,7 @@ const sitemapFile = path.join(DIST, "sitemap.xml");
 if (!fs.existsSync(sitemapFile)) fail(sitemapFile, "missing");
 else {
   const locs = [...fs.readFileSync(sitemapFile, "utf8").matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
+  for (const m of fs.readFileSync(sitemapFile, "utf8").matchAll(/<lastmod>([^<]*)<\/lastmod>/g)) if (!/^\d{4}-\d\d-\d\dT[\d:]+(Z|[+-]\d\d:\d\d)$/.test(m[1])) fail(sitemapFile, "lastmod without time and zone: " + m[1]);
   const want = html.filter((f) => path.basename(f) !== "404.html").map(urlOf).sort();
   if (JSON.stringify([...locs].sort()) !== JSON.stringify(want)) fail(sitemapFile, "URLs differ from built pages (" + locs.length + " vs " + want.length + ")");
 }
@@ -139,6 +161,11 @@ for (const f of html) {
   const md = rel === "index.html" ? "overview.md" : path.dirname(rel) + ".md";
   if (!fs.existsSync(path.join(DIST, "docs", md))) fail(f, "no Markdown copy at docs/" + md);
 }
+
+// IndexNow: the key file must hold exactly its own name.
+const keys = files.filter((f) => /^[0-9a-f]{32}\.txt$/.test(path.basename(f)));
+if (keys.length !== 1) fail(DIST, keys.length + " IndexNow key files (want 1)");
+else if (fs.readFileSync(keys[0], "utf8").trim() !== path.basename(keys[0], ".txt")) fail(keys[0], "content differs from the file name");
 
 const readme = fs.readFileSync(path.join(ROOT, "README.md"), "utf8");
 const head = readme.split("\n").slice(0, 30).join("\n").toLowerCase();
