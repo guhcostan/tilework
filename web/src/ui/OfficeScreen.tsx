@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { session } from "../session";
 import { setState, useStore } from "../store";
-import { t } from "../i18n";
+import { getLocale, t } from "../i18n";
 import { SidePanel } from "./SidePanel";
 import { MediaBar } from "./MediaBar";
 import { VideoDock, SpotlightDock } from "./VideoDock";
@@ -63,7 +63,7 @@ export function OfficeScreen() {
       <header className="topbar">
         <strong className="brand">{office || t("app.name")}</strong>
         {area && <span className="pill">{area}</span>}
-        {demo && <span className="pill" title={t("demo.reset", { time: new Date(demo.nextReset * 1000).toLocaleTimeString("en", { hour: "2-digit", minute: "2-digit" }) })}>{t("demo.pill")}</span>}
+        {demo && <span className="pill" title={t("demo.reset", { time: new Date(demo.nextReset * 1000).toLocaleTimeString(getLocale(), { hour: "2-digit", minute: "2-digit" }) })}>{t("demo.pill")}</span>}
         {conn !== "open" && conn !== "connecting" && <span className="pill warn" role="status">{conn === "replaced" ? t("conn.replaced") : t("conn.reconnecting")}</span>}
         <span className="spacer" />
         <button className="btn help" onClick={() => setDialog("keys")} aria-label={t("keys.open")} title={t("keys.open")}>?</button>

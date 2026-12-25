@@ -106,7 +106,9 @@ export async function run(ctx) {
     const at = await read(a, () => window.__tilework.view.position());
     await walkTo(b, at.x, at.y);
     await waitFor(() => read(a, () => window.__tilework.state.conv?.state === "live" && !!document.querySelector(".dock .tile")), { what: "call", timeout: 30000 });
-    check("the call says who is in it", (await read(a, () => document.querySelector(".convline")?.textContent ?? "")).includes(b.name));
+    // The names follow the call by a render or two: wait for them instead of reading once.
+    const named = await waitFor(() => read(a, (n) => (document.querySelector(".convline")?.textContent ?? "").includes(n), b.name), { what: "name in the call", timeout: 5000 }).then(() => true, () => false);
+    check("the call says who is in it", named);
     for (const [w, h] of [[900, 600], [800, 450]]) {
       await a.page.setViewport({ width: w, height: h });
       await sleep(250);

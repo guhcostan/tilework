@@ -38,6 +38,10 @@ The 2026-10-01 gauntlet run passed the full local browser suite after fixes to e
 
 Rerun `scripts/gauntlet.sh` to reproduce the whole local verification.
 
+## Web client languages
+
+The web client ships English and Simplified Chinese. Append `?lang=zh-CN` to the office URL (or `&lang=zh-CN` to an invite) to try Chinese. Names, messages and office content stay as authored. Choose a language on the join screen or in Settings. The preference is local to the browser. Dictionary tests compare every key and placeholder. Unknown server diagnostics may still appear in English.
+
 ## Measured (local reference, not a capacity claim)
 
 Scenario A (no media) up to 1,000 bots and a 500-client reconnect storm, with the generator on the same laptop: see [Benchmark results](benchmark-results.md). Media through a real SFU (B, D and a scaled C, 0 % loss up to 40 people in calls, ~1.3-1.8 % of one M1 core per forwarded Mbit/s) is in the same document. Highlights: state-change records cut server output about 5x and brought the worst tick at 1,000 concentrated bots from 143 ms to 60 ms; a 500-client mass reconnect finished in 2.0 s with no failures.
@@ -56,7 +60,6 @@ Scenario A (no media) up to 1,000 bots and a 500-client reconnect storm, with th
 - **Moderation is minimal:** admins can remove members and revoke invites, but there is no ban list, temporary mute, reporting flow or content moderation; the audit log is not tamper-proof.
 - **Accessibility:** only the automated axe-core audit and keyboard checks were run. The game canvas is not operable with a screen reader and nobody has tested with NVDA, VoiceOver or JAWS.
 - **Cost numbers:** only the formula and `bench/cost.py` exist; no prices were verified.
-- Only English is shipped (the i18n dictionary mechanism exists for more locales).
 
 ## Roadmap
 

@@ -174,6 +174,7 @@ Planned next: breakout rooms, a stage, audio-only areas set by administrators an
 
 | Area | State |
 | --- | --- |
+| Web client languages | English (default) and Simplified Chinese. Open the office with `?lang=zh-CN` to try it. |
 | Tilework identity: app, site, module, CLI, configuration, metrics and deployment names | **renamed and verified locally**; see [Status](docs/status.md#tilework-rename) and [migration instructions](deploy/README.md#upgrading-to-tilework) |
 | Go tests (world rules, proximity groups, dead reckoning, map reload, store, media tokens and reconciliation), also with the race detector | **pass** |
 | Search engine visibility: private offices answer `noindex`, the public demo can be listed; titles, structured data and sitemap of the site are checked on every build | **pass**; the IndexNow submission after a deploy is **not run** yet, see [Status](docs/status.md) |
@@ -208,7 +209,7 @@ scripts/  local development stack
 
 ## Contributing
 
-Issues, careful bug reports, tests and measurements are all welcome. Read [CONTRIBUTING](docs/contributing.md) and [AGENTS.md](AGENTS.md) (also useful for humans) first. Everything in the repository is written in **English**. Found a security problem? Follow [SECURITY.md](SECURITY.md) instead of opening a public issue.
+Issues, careful bug reports, tests and measurements are all welcome. Read [CONTRIBUTING](docs/contributing.md) and [AGENTS.md](AGENTS.md) (also useful for humans) first. Use **English** for code, documentation and discussions. Translations belong in the UI dictionary. Found a security problem? Follow [SECURITY.md](SECURITY.md) instead of opening a public issue.
 
 Using it with your team? Tell us how in an issue: real use cases decide what gets built next.
 

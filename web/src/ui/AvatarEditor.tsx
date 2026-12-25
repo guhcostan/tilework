@@ -39,8 +39,8 @@ export function AvatarEditor({ value, onChange }: { value: AvatarSpec; onChange:
   return (
     <div className="avatar-editor">
       <div className="ae-preview">
-        <AvatarCanvas av={value} dir={0} size={5} />
-        {!!value.pt && <PetCanvas kind={value.pt} dir={0} size={4} />}
+        <AvatarCanvas av={value} dir={0} size={4} />
+        {!!value.pt && <PetCanvas kind={value.pt} dir={0} size={3} />}
       </div>
       <div className="ae-controls">
         <Swatches label={t("avatar.skin")} colors={SKIN} value={value.sk} onPick={(i) => set({ sk: i })} />
@@ -49,7 +49,7 @@ export function AvatarEditor({ value, onChange }: { value: AvatarSpec; onChange:
           <div className="chips">
             {HAIR_STYLES.map((n, i) => (
               <button key={n} type="button" className={"chip" + (value.hs === i ? " on" : "")} onClick={() => set({ hs: i })}>
-                {n}
+                {t(`hair.${n}`)}
               </button>
             ))}
           </div>

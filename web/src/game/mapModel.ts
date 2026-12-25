@@ -1,23 +1,23 @@
 import type { MapData, Prop } from "../net/protocol";
-import { t } from "../i18n";
+import type { Key } from "../i18n";
 
-export const PROP_TYPES: { t: string; w: number; h: number; solid: boolean; label: string }[] = [
-  { t: "desk", w: 2, h: 1, solid: true, label: "Desk" },
-  { t: "chair", w: 1, h: 1, solid: false, label: "Chair" },
-  { t: "table", w: 3, h: 2, solid: true, label: "Table" },
-  { t: "couch", w: 3, h: 1, solid: true, label: "Couch" },
-  { t: "plant", w: 1, h: 1, solid: true, label: "Plant" },
-  { t: "bookshelf", w: 2, h: 1, solid: true, label: "Bookshelf" },
-  { t: "coffee", w: 1, h: 1, solid: true, label: "Coffee machine" },
-  { t: "whiteboard", w: 3, h: 1, solid: false, label: "Whiteboard" },
-  { t: "rug", w: 4, h: 3, solid: false, label: "Rug" },
-  { t: "lamp", w: 1, h: 1, solid: true, label: "Lamp" },
-  { t: "reception_desk", w: 6, h: 1, solid: true, label: "Reception desk" },
-  { t: "note", w: 1, h: 1, solid: true, label: t("prop.note") },
-  { t: "embed", w: 2, h: 1, solid: true, label: t("prop.embed") },
-  { t: "image", w: 1, h: 1, solid: true, label: t("prop.image") },
-  { t: "portal", w: 1, h: 1, solid: false, label: t("prop.portal") },
-  { t: "spotlight", w: 1, h: 1, solid: false, label: t("prop.spotlight") },
+export const PROP_TYPES: { t: string; w: number; h: number; solid: boolean; labelKey: Key }[] = [
+  { t: "desk", w: 2, h: 1, solid: true, labelKey: "prop.desk" },
+  { t: "chair", w: 1, h: 1, solid: false, labelKey: "prop.chair" },
+  { t: "table", w: 3, h: 2, solid: true, labelKey: "prop.table" },
+  { t: "couch", w: 3, h: 1, solid: true, labelKey: "prop.couch" },
+  { t: "plant", w: 1, h: 1, solid: true, labelKey: "prop.plant" },
+  { t: "bookshelf", w: 2, h: 1, solid: true, labelKey: "prop.bookshelf" },
+  { t: "coffee", w: 1, h: 1, solid: true, labelKey: "prop.coffee" },
+  { t: "whiteboard", w: 3, h: 1, solid: false, labelKey: "prop.whiteboard" },
+  { t: "rug", w: 4, h: 3, solid: false, labelKey: "prop.rug" },
+  { t: "lamp", w: 1, h: 1, solid: true, labelKey: "prop.lamp" },
+  { t: "reception_desk", w: 6, h: 1, solid: true, labelKey: "prop.reception_desk" },
+  { t: "note", w: 1, h: 1, solid: true, labelKey: "prop.note" },
+  { t: "embed", w: 2, h: 1, solid: true, labelKey: "prop.embed" },
+  { t: "image", w: 1, h: 1, solid: true, labelKey: "prop.image" },
+  { t: "portal", w: 1, h: 1, solid: false, labelKey: "prop.portal" },
+  { t: "spotlight", w: 1, h: 1, solid: false, labelKey: "prop.spotlight" },
 ];
 const byType = new Map(PROP_TYPES.map((p) => [p.t, p]));
 

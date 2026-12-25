@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { toast, useStore } from "../store";
-import { hasKey, t, type Key } from "../i18n";
+import { apiError, auditDetail, getLocale, hasKey, t, type Key } from "../i18n";
 import { Modal } from "./Modal";
 import { ShieldIcon } from "./Icons";
 
@@ -14,7 +14,7 @@ async function api<T>(method: string, path: string, body?: unknown): Promise<{ o
   return { ok: r.ok, status: r.status, json: (await r.json().catch(() => ({}))) as T & { error?: string } };
 }
 
-const when = (sec: number) => new Date(sec * 1000).toLocaleString("en", { dateStyle: "medium", timeStyle: "short" });
+const when = (sec: number) => new Date(sec * 1000).toLocaleString(getLocale(), { dateStyle: "medium", timeStyle: "short" });
 
 export function AdminDialog({ onClose, start = "members" }: { onClose: () => void; start?: Tab }) {
   const [tab, setTab] = useState<Tab>(start);
@@ -40,7 +40,7 @@ function Announce() {
   const send = async (e: React.FormEvent) => {
     e.preventDefault();
     const r = await api("POST", "/api/admin/announce", { text: text.trim() });
-    if (r.ok) { setText(""); toast(t("announce.sent")); } else toast(r.status === 429 ? t("announce.wait") : r.json.error ?? t("admin.error"));
+    if (r.ok) { setText(""); toast(t("announce.sent")); } else toast(r.status === 429 ? t("announce.wait") : apiError(r.json.error, "admin.error"));
   };
   return (
     <form className="field" onSubmit={send}>
@@ -63,13 +63,13 @@ function Members() {
   useEffect(() => { void load(); }, [load]);
   const setRole = async (m: Member, role: string) => {
     const r = await api("PATCH", "/api/admin/members/" + m.id, { role });
-    toast(r.ok ? t("admin.roleChanged", { name: m.name }) : r.json.error ?? t("admin.error"));
+    toast(r.ok ? t("admin.roleChanged", { name: m.name }) : apiError(r.json.error, "admin.error"));
     void load();
   };
   const remove = async (m: Member) => {
     setConfirm(0);
     const r = await api("DELETE", "/api/admin/members/" + m.id);
-    toast(r.ok ? t("admin.removed", { name: m.name }) : r.json.error ?? t("admin.error"));
+    toast(r.ok ? t("admin.removed", { name: m.name }) : apiError(r.json.error, "admin.error"));
     void load();
   };
   if (!rows) return <p className="muted" role="status">{t("admin.loading")}</p>;
@@ -118,13 +118,13 @@ function Invites() {
   useEffect(() => { void load(); }, [load]);
   const create = async () => {
     const r = await api<{ path: string }>("POST", "/api/invites", { role, maxUses: uses, hours });
-    if (!r.ok) return toast(r.json.error ?? t("invite.error"));
+    if (!r.ok) return toast(apiError(r.json.error, "invite.error"));
     setLink(location.origin + r.json.path);
     void load();
   };
   const revoke = async (i: InviteRow) => {
     const r = await api("DELETE", "/api/admin/invites/" + i.id);
-    toast(r.ok ? t("admin.revoked") : r.json.error ?? t("admin.error"));
+    toast(r.ok ? t("admin.revoked") : apiError(r.json.error, "admin.error"));
     void load();
   };
   return (
@@ -183,7 +183,7 @@ function Activity() {
     <ul className="audit" tabIndex={0} aria-label={t("admin.tab.activity")}>
       {rows.map((e) => {
         const key = "admin.audit." + e.action;
-        const text = hasKey(key) ? t(key, { actor: e.actor, target: e.target, detail: e.detail }) : `${e.actor}: ${e.action}`;
+        const text = hasKey(key) ? t(key, { actor: e.actor, target: e.target, detail: auditDetail(e.detail) }) : `${e.actor}: ${e.action}`;
         return <li key={e.id}><time>{when(e.at)}</time> {text}</li>;
       })}
     </ul>
