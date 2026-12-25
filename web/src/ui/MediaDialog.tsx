@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { activeMedia, describeMediaError } from "../media/MediaManager";
+import { activeMedia, describeMediaError, media, spotlightMedia } from "../media/MediaManager";
 import { session } from "../session";
 import { savePrefs, useStore } from "../store";
 import { t } from "../i18n";
@@ -88,11 +88,13 @@ export function MediaDialog({ onClose }: { onClose: () => void }) {
   const opts = (kind: MediaDeviceKind) => devices.filter((d) => d.kind === kind);
   /** Moves a call in progress to the chosen devices; without a call the preferences are enough. */
   const applyToCall = async () => {
-    const m = activeMedia();
-    if (micId !== prefs.micId) await m.switchDevice("audioinput", micId || "default");
+    // A broadcast plays in its own room beside the conversation: both follow the chosen devices.
+    const switchAll = (kind: "audioinput" | "videoinput" | "audiooutput", id: string) => Promise.all([media, spotlightMedia].map((m) => m.switchDevice(kind, id)));
+    if (micId !== prefs.micId) await switchAll("audioinput", micId || "default");
     const cam = camId || opts("videoinput")[0]?.deviceId; // cameras have no "default" device id
-    if (camId !== prefs.camId && cam) await m.switchDevice("videoinput", cam);
-    if (spkId !== prefs.spkId) await m.switchDevice("audiooutput", spkId || "default");
+    if (camId !== prefs.camId && cam) await switchAll("videoinput", cam);
+    if (spkId !== prefs.spkId) await switchAll("audiooutput", spkId || "default");
+    const m = activeMedia();
     if (micOn !== prefs.micOn) await m.setMic(micOn);
     if (camOn !== prefs.camOn && !audioOnly) await m.setCam(camOn);
   };
