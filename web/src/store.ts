@@ -150,7 +150,7 @@ export function useStore<T>(sel: (s: State) => T): T {
 
 export function saveSettings(s: Partial<Settings>) {
   const settings = { ...state.settings, ...s };
-  localStorage.setItem("tilework.settings", JSON.stringify(settings));
+  try { localStorage.setItem("tilework.settings", JSON.stringify(settings)); } catch { /* Keep preferences in memory if storage is full. */ }
   setState({ settings });
 }
 export function saveLocale(locale: Locale) {

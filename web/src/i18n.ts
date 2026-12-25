@@ -314,6 +314,9 @@ export const en = {
   "admin.invite.exhausted": "Used up",
   "admin.invite.revoked": "Revoked",
   "admin.noActivity": "Nothing has happened yet.",
+  "admin.detail.role": "Role: {role}",
+  "admin.detail.invite": "{role}, {uses} uses, {hours} h",
+  "admin.detail.map": "Revision {rev}, {props} objects, {areas} areas",
   "admin.audit.member.join": "{actor} joined ({detail})",
   "admin.audit.member.role": "{actor} changed the role of {target} ({detail})",
   "admin.audit.member.remove": "{actor} removed {target}",
@@ -328,6 +331,15 @@ export const en = {
   "error.officeUnavailable": "office unavailable",
   "error.internal": "internal",
   "error.unauthorized": "unauthorized",
+  "error.lastAdmin": "an office needs at least one admin",
+  "error.invalidRole": "invalid role",
+  "error.inviteLimits": "invalid invite limits",
+  "error.wallRows": "walls: wrong row count",
+  "error.props": "too many props",
+  "error.areas": "too many areas",
+  "error.spawnBounds": "spawn out of bounds",
+  "error.spawnBlocked": "spawn is inside a solid tile",
+  "error.resize": "changing the map size requires a restart",
   "error.adminOnly": "admin only",
   "error.invalidMapJson": "invalid map json",
   "error.mapNotSaved": "map applied but not saved",
@@ -653,6 +665,9 @@ export const zhCN: Record<keyof typeof en, string> = {
   "admin.invite.exhausted": "已用完",
   "admin.invite.revoked": "已撤销",
   "admin.noActivity": "暂无活动记录。",
+  "admin.detail.role": "角色：{role}",
+  "admin.detail.invite": "{role}，可用 {uses} 次，{hours} 小时内有效",
+  "admin.detail.map": "版本 {rev}，{props} 个物件，{areas} 个区域",
   "admin.audit.member.join": "{actor} 加入了（{detail}）",
   "admin.audit.member.role": "{actor} 更改了 {target} 的角色（{detail}）",
   "admin.audit.member.remove": "{actor} 移除了 {target}",
@@ -667,6 +682,15 @@ export const zhCN: Record<keyof typeof en, string> = {
   "error.officeUnavailable": "办公室暂不可用",
   "error.internal": "服务器内部错误",
   "error.unauthorized": "未授权",
+  "error.lastAdmin": "办公室至少需要一名管理员",
+  "error.invalidRole": "角色无效",
+  "error.inviteLimits": "邀请次数或有效期无效",
+  "error.wallRows": "墙体行数不正确",
+  "error.props": "物件过多",
+  "error.areas": "区域过多",
+  "error.spawnBounds": "出生点超出地图范围",
+  "error.spawnBlocked": "出生点被障碍物挡住",
+  "error.resize": "调整地图大小后需要重启服务",
   "error.adminOnly": "仅管理员可操作",
   "error.invalidMapJson": "地图 JSON 无效",
   "error.mapNotSaved": "地图已应用但未保存",
@@ -744,6 +768,15 @@ const SERVER_ERROR_KEYS: Record<string, Key> = {
   "office unavailable": "error.officeUnavailable",
   "internal": "error.internal",
   "unauthorized": "error.unauthorized",
+  "an office needs at least one admin": "error.lastAdmin",
+  "invalid role": "error.invalidRole",
+  "invalid invite limits": "error.inviteLimits",
+  "walls: wrong row count": "error.wallRows",
+  "too many props": "error.props",
+  "too many areas": "error.areas",
+  "spawn out of bounds": "error.spawnBounds",
+  "spawn is inside a solid tile": "error.spawnBlocked",
+  "changing the map size requires a restart": "error.resize",
   "admin only": "error.adminOnly",
   "invalid map json": "error.invalidMapJson",
   "map applied but not saved": "error.mapNotSaved",
@@ -759,4 +792,19 @@ export function serverErrorText(raw: string): string {
 }
 export function apiError(raw: string | undefined, fallback: Key): string {
   return raw ? serverErrorText(raw) : t(fallback);
+}
+
+/** Translate known audit formats without rewriting names or arbitrary server text. */
+export function auditDetail(raw: string): string {
+  if (locale === "en") return raw;
+  const role = (r: string) => t(r === "admin" ? "admin.role.admin" : "admin.role.member");
+  const change = /^(admin|member) -> (admin|member)$/.exec(raw);
+  if (change) return `${role(change[1])} → ${role(change[2])}`;
+  const invite = /^(?:cli )?role=(admin|member)(?: uses=(\d+) hours=(\d+))?$/.exec(raw);
+  if (invite) {
+    const label = role(invite[1]);
+    return invite[2] ? t("admin.detail.invite", { role: label, uses: invite[2], hours: invite[3] }) : t("admin.detail.role", { role: label });
+  }
+  const map = /^rev=(\d+) props=(\d+) areas=(\d+)$/.exec(raw);
+  return map ? t("admin.detail.map", { rev: map[1], props: map[2], areas: map[3] }) : raw;
 }

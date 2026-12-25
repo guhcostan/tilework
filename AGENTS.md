@@ -14,7 +14,7 @@ Build against written acceptance criteria, reproduce behaviour failures with **r
 
 ## Language rule
 
-**Everything is in English**: code, comments, identifiers, commit messages, PR text, issues, README, docs, site copy, error messages and generated art text. (The player-facing UI is English, the only shipped locale, and goes through the i18n dictionary in `web/src/i18n.ts`; new user-visible strings must go there, never inline.)
+**Everything is in English**: code, comments, identifiers, commit messages, PR text, issues, README, docs, site copy, error messages and generated art text. Player-facing translations are the exception. Keep English as the default and add user-visible strings to both dictionaries in `web/src/i18n.ts`.
 
 ## Repository map
 

@@ -200,3 +200,13 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px s
 .audit { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; max-height: 50vh; overflow: auto; font-size: 13px; }
 .audit time { color: var(--muted); margin-right: 6px; font-size: 12px; }
 @media (max-width: 640px) { .admin-form { grid-template-columns: 1fr 1fr; } }
+
+/* Keep the Chinese action labels on one line above the touch controls. */
+@media (max-width: 640px) {
+  :lang(zh-CN).topbar { right: 12px; gap: 4px; }
+  :lang(zh-CN).topbar > .brand, :lang(zh-CN).topbar > .pill:not(.warn) { display: none; }
+  :lang(zh-CN).topbar > .btn, :lang(zh-CN).topbar > .status-menu > .btn {
+    padding: 6px 8px; font-size: 14px; white-space: nowrap;
+  }
+  :lang(zh-CN).topbar > .warn { position: absolute; top: 44px; left: 0; z-index: 6; }
+}

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { toast, useStore } from "../store";
-import { apiError, getLocale, hasKey, t, type Key } from "../i18n";
+import { apiError, auditDetail, getLocale, hasKey, t, type Key } from "../i18n";
 import { Modal } from "./Modal";
 
 type Tab = "members" | "invites" | "activity" | "announce";
@@ -182,7 +182,7 @@ function Activity() {
     <ul className="audit" tabIndex={0} aria-label={t("admin.tab.activity")}>
       {rows.map((e) => {
         const key = "admin.audit." + e.action;
-        const text = hasKey(key) ? t(key, { actor: e.actor, target: e.target, detail: e.detail }) : `${e.actor}: ${e.action}`;
+        const text = hasKey(key) ? t(key, { actor: e.actor, target: e.target, detail: auditDetail(e.detail) }) : `${e.actor}: ${e.action}`;
         return <li key={e.id}><time>{when(e.at)}</time> {text}</li>;
       })}
     </ul>

@@ -2,7 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
-  apiError,
+  apiError, auditDetail,
   en,
   getLocale,
   initLocale,
@@ -88,8 +88,21 @@ test("known server errors are localized and unknown ones pass through", () => {
   setLocale("zh-CN");
   assert.equal(serverErrorText("rate limited"), "请求过于频繁");
   assert.equal(apiError("invite invalid, expired or exhausted", "join.error"), "邀请无效、已过期或已用完");
+  assert.equal(serverErrorText("an office needs at least one admin"), zhCN["error.lastAdmin"]);
   assert.equal(apiError("custom validation error", "join.error"), "custom validation error");
   assert.equal(apiError(undefined, "join.error"), "无法加入，请重试。");
   setLocale("en");
   assert.equal(serverErrorText("rate limited"), "rate limited");
+});
+
+test("audit details preserve names and unfamiliar formats", () => {
+  setLocale("zh-CN");
+  try {
+    assert.equal(auditDetail("role=admin"), "角色：管理员");
+    assert.equal(auditDetail("member -> admin"), "成员 → 管理员");
+    assert.equal(auditDetail("role=member uses=3 hours=2"), "成员，可用 3 次，2 小时内有效");
+    assert.equal(auditDetail("rev=1 props=2 areas=3"), "版本 1，2 个物件，3 个区域");
+    assert.equal(auditDetail("member of staff"), "member of staff");
+  } finally { setLocale("en"); }
+  assert.equal(auditDetail("role=admin"), "role=admin");
 });
