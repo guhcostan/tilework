@@ -11,6 +11,9 @@ export interface ChatMsg {
   n?: string; // sender name, for history entries whose author is offline
 }
 
+/** Which chat a message belongs to: "o" (office), "g" (conversation) or "d<id>" (direct, with that person). */
+export const chatKey = (sc: "o" | "g" | "d", peer = 0) => (sc === "d" ? "d" + peer : sc);
+
 export type ConvState = "connecting" | "live" | "reconnecting" | "failed";
 export interface Conv {
   kind: "p" | "r";
@@ -49,7 +52,10 @@ export interface State {
   roster: Map<number, Person>;
   conv: Conv | null;
   chat: ChatMsg[];
-  unread: number;
+  /** Messages not seen yet, per chat (see chatKey). */
+  unread: Record<string, number>;
+  /** The chat on screen right now, "" when the chat panel is closed. */
+  chatView: string;
   settings: Settings;
   prefs: MediaPrefs;
   mic: boolean;
@@ -63,6 +69,8 @@ export interface State {
   notice: string;
   /** Set when this server is a public demo: content resets periodically. */
   demo: { resetHours: number; nextReset: number } | null;
+  /** The server lets anyone in without an invite (development; a demo has its own flag). */
+  openJoin: boolean;
   nearby: Prop | null;
   object: ObjectReply | null;
   following: { id: number; name: string } | null;
@@ -102,7 +110,8 @@ const initial: State = {
   roster: new Map(),
   conv: null,
   chat: [],
-  unread: 0,
+  unread: {},
+  chatView: "",
   settings: load<Settings>("tilework.settings", { eco: false, maxVideos: 6, audioOnly: false, debug: false, sounds: true, notify: false, minimap: true }),
   prefs: load<MediaPrefs>("tilework.prefs", { micOn: true, camOn: false, micId: "", camId: "", spkId: "" }),
   mic: false,
@@ -114,6 +123,7 @@ const initial: State = {
   myAvatar: load<AvatarSpec>("tilework.avatar", { sk: 1, hs: 0, hc: 1, sh: 4, pa: 1 }),
   notice: "",
   demo: null,
+  openJoin: true,
   nearby: null,
   object: null,
   following: null,

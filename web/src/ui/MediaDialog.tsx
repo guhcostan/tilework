@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { describeMediaError } from "../media/MediaManager";
+import { activeMedia, describeMediaError, media, spotlightMedia } from "../media/MediaManager";
 import { session } from "../session";
 import { savePrefs, useStore } from "../store";
 import { t } from "../i18n";
@@ -9,6 +9,8 @@ const canPickOutput = typeof HTMLMediaElement !== "undefined" && "setSinkId" in 
 
 export function MediaDialog({ onClose }: { onClose: () => void }) {
   const prefs = useStore((s) => s.prefs);
+  const enabled = useStore((s) => s.consent); // already on: this dialog only changes devices
+  const audioOnly = useStore((s) => s.settings.audioOnly);
   const [micOn, setMicOn] = useState(prefs.micOn);
   const [camOn, setCamOn] = useState(prefs.camOn);
   const [micId, setMicId] = useState(prefs.micId);
@@ -23,6 +25,7 @@ export function MediaDialog({ onClose }: { onClose: () => void }) {
 
   const stop = useCallback(() => {
     stopAudio.current();
+    stopAudio.current = () => {}; // closing an AudioContext twice throws
     stream.current?.getTracks().forEach((tr) => tr.stop());
     stream.current = null;
     if (video.current) video.current.srcObject = null;
@@ -83,15 +86,28 @@ export function MediaDialog({ onClose }: { onClose: () => void }) {
   }, [micOn, camOn, micId, camId, stop, refreshDevices]);
 
   const opts = (kind: MediaDeviceKind) => devices.filter((d) => d.kind === kind);
+  /** Moves a call in progress to the chosen devices; without a call the preferences are enough. */
+  const applyToCall = async () => {
+    // A broadcast plays in its own room beside the conversation: both follow the chosen devices.
+    const switchAll = (kind: "audioinput" | "videoinput" | "audiooutput", id: string) => Promise.all([media, spotlightMedia].map((m) => m.switchDevice(kind, id)));
+    if (micId !== prefs.micId) await switchAll("audioinput", micId || "default");
+    const cam = camId || opts("videoinput")[0]?.deviceId; // cameras have no "default" device id
+    if (camId !== prefs.camId && cam) await switchAll("videoinput", cam);
+    if (spkId !== prefs.spkId) await switchAll("audiooutput", spkId || "default");
+    const m = activeMedia();
+    if (micOn !== prefs.micOn) await m.setMic(micOn);
+    if (camOn !== prefs.camOn && !audioOnly) await m.setCam(camOn);
+  };
   const activate = () => {
     stop();
     savePrefs({ micOn, camOn, micId, camId, spkId });
-    session.setConsent(true);
+    if (enabled) void applyToCall();
+    else session.setConsent(true);
     onClose();
   };
 
   return (
-    <Modal title={t("media.enable")} onClose={onClose}>
+    <Modal title={t(enabled ? "media.devices" : "media.enable")} onClose={onClose}>
       <p className="muted">{t("media.consentText")}</p>
       <div className="preview">
         <video ref={video} autoPlay muted playsInline className="mirror" />
@@ -123,7 +139,7 @@ export function MediaDialog({ onClose }: { onClose: () => void }) {
       )}
       <div className="modal-actions">
         <button className="btn" onClick={onClose}>{t("media.cancel")}</button>
-        <button className="primary" onClick={activate}>{t("media.activate")}</button>
+        <button className="primary" onClick={activate}>{t(enabled ? "media.save" : "media.activate")}</button>
       </div>
     </Modal>
   );

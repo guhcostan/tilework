@@ -3,6 +3,7 @@ import { media, spotlightMedia, type MediaManager, type Tile } from "../media/Me
 import { useStore } from "../store";
 import { t } from "../i18n";
 import { MicOffIcon } from "./Icons";
+import { AvatarCanvas } from "./AvatarEditor";
 
 function Video({ el, mirror }: { el: HTMLVideoElement | null; mirror?: boolean }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -24,7 +25,7 @@ export function TileView({ tile, big, mgr = media }: { tile: Tile; big?: boolean
   const nextVol = tile.vol >= 1 ? 0.5 : tile.vol > 0 ? 0 : 1;
   return (
     <div className={"tile" + (tile.speaking ? " speaking" : "") + (big ? " big" : "")}>
-      {big ? <Video el={tile.screen} /> : tile.cam ? <Video el={tile.video} mirror={tile.local} /> : <div className="avatar-fallback">{(p?.n ?? tile.name).slice(0, 1).toUpperCase()}</div>}
+      {big ? <Video el={tile.screen} /> : tile.cam ? <Video el={tile.video} mirror={tile.local} /> : <div className="avatar-fallback">{p ? <AvatarCanvas av={p.av} size={3} /> : tile.name.slice(0, 1).toUpperCase()}</div>}
       <span className="tag">
         {tile.local ? t("media.you") : p?.n ?? tile.name}
         {!tile.mic && !big && <MicOffIcon />}

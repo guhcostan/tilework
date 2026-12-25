@@ -48,6 +48,17 @@ export async function run(ctx) {
     await waitFor(() => listener.page.evaluate(() => window.__tilework.spotlightMedia.tiles.some((t) => !!t.screen)), { timeout: 15000, what: "broadcast screen share" });
     check("screen sharing is received in the broadcast", true);
     await speaker.page.evaluate(() => window.__tilework.spotlightMedia.setShare(false));
+    // The broadcast and the private call are two rooms: a new speaker has to reach both.
+    await listener.page.click(".bar-row .round.ghost");
+    const click = (label, selector) => listener.page.evaluate((label, selector) => [...document.querySelectorAll(selector)].find((b) => b.textContent.trim() === label).click(), label, selector);
+    await click("Audio and video", ".modal [role=tab]");
+    await click("Choose devices", ".modal button");
+    const spk = await waitFor(() => listener.page.evaluate(() => { const o = document.querySelectorAll(".modal select")[2]?.options; return o && o.length > 2 ? o[o.length - 1].value : null; }), { what: "speaker list" });
+    await listener.page.evaluate((v) => { const el = document.querySelectorAll(".modal select")[2]; Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, "value").set.call(el, v); el.dispatchEvent(new Event("change", { bubbles: true })); }, spk);
+    await click("Save", ".modal button");
+    const outputs = () => listener.page.evaluate(() => [window.__tilework.media, window.__tilework.spotlightMedia].map((m) => m.room?.getActiveDevice("audiooutput")));
+    await waitFor(async () => (await outputs()).every((d) => d === spk), { what: "speaker switched in both rooms", timeout: 8000 }).catch(() => {});
+    check("a new speaker applies to the private call and to the broadcast", (await outputs()).every((d) => d === spk), JSON.stringify({ spk, now: await outputs() }));
     await listener.page.evaluate(() => window.__tilework.session.setConsent(false));
     await waitFor(() => listener.page.evaluate(() => window.__tilework.spotlightMedia.currentRoom === ""), { what: "withdraw broadcast consent" });
     await waitFor(async () => !(await lkParticipants(room)).includes(String(listener.id)), { what: "audience SFU access revoked" });

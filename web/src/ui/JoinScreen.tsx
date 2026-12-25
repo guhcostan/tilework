@@ -10,6 +10,7 @@ export function JoinScreen() {
   const [err, setErr] = useState("");
   const notice = useStore((s) => s.notice);
   const demo = useStore((s) => s.demo);
+  const open = useStore((s) => s.openJoin);
   const invite = new URLSearchParams(location.search).get("invite") ?? "";
 
   const submit = async (e: React.FormEvent) => {
@@ -19,7 +20,11 @@ export function JoinScreen() {
     setErr("");
     try {
       const r = await fetch("/api/join", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name: name.trim(), avatar: av, invite }) });
-      if (!r.ok) throw new Error(String(r.status));
+      if (!r.ok) {
+        setErr(t(r.status === 403 ? (invite ? "join.badInvite" : "join.needInvite") : r.status === 429 ? "join.tooMany" : "join.error"));
+        setBusy(false);
+        return;
+      }
       if (invite) history.replaceState(null, "", location.pathname); // do not keep the invite token in the address bar
       localStorage.setItem("tilework.name", name.trim());
       setState({ phase: "play" });
@@ -41,6 +46,7 @@ export function JoinScreen() {
             <p><a href="https://github.com/guhcostan/tilework" target="_blank" rel="noopener noreferrer">{t("demo.repo")}</a></p>
           </div>
         )}
+        {!open && !invite && !demo && <p className="error" role="note">{t("join.needInvite")}</p>}
         <p className="muted">{t("join.subtitle")}</p>
         <label className="field">
           <span>{t("join.name")}</span>

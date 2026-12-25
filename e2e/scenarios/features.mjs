@@ -26,11 +26,13 @@ export async function run(ctx) {
     check("the public map omits object content", await read(b, () => !JSON.stringify(window.__tilework.view.map).includes("Welcome to Tilework!")));
     await close(a);
 
+    await click(b, "More actions for Admin", ".people button");
     await click(b, "Request to lead Admin", ".people button");
     await waitFor(() => read(a, () => !!window.__tilework.state.leadRequest), { what: "lead request arrives" });
     check("request to lead asks the other person before moving them", await read(a, () => !window.__tilework.state.following));
     await click(a, "Not now");
     await walkTo(b, 12 * 16 + 8, 9 * 16 + 8);
+    await click(b, "More actions for Admin", ".people button");
     await click(b, "Follow Admin", ".people button");
     await waitFor(async () => { const p = await pos(b), q = await pos(a); return Math.hypot(p.x - q.x, p.y - q.y) < 33; }, { timeout: 25000, what: "follower reaches leader" });
     check("Follow walks to the leader at server speed, around objects", true);

@@ -15,6 +15,8 @@ import { SocialControls } from "./SocialControls";
 import { ObjectDialog } from "./ObjectDialog";
 import { WhiteboardDialog } from "./WhiteboardDialog";
 import { Minimap } from "./Minimap";
+import { EditIcon } from "./Icons";
+import { Welcome } from "./Welcome";
 import { TouchPad } from "./TouchPad";
 import { ShortcutsDialog } from "./ShortcutsDialog";
 
@@ -31,7 +33,7 @@ export function OfficeScreen() {
   const demo = useStore((s) => s.demo);
   const announcement = useStore((s) => s.announcement);
   const [editing, setEditing] = useState(false);
-  const [dialog, setDialog] = useState<"" | "media" | "settings" | "admin" | "keys">("");
+  const [dialog, setDialog] = useState<"" | "media" | "settings" | "admin" | "invite" | "keys">("");
 
   useEffect(() => {
     if (!host.current) return;
@@ -64,9 +66,9 @@ export function OfficeScreen() {
         {demo && <span className="pill" title={t("demo.reset", { time: new Date(demo.nextReset * 1000).toLocaleTimeString("en", { hour: "2-digit", minute: "2-digit" }) })}>{t("demo.pill")}</span>}
         {conn !== "open" && conn !== "connecting" && <span className="pill warn" role="status">{conn === "replaced" ? t("conn.replaced") : t("conn.reconnecting")}</span>}
         <span className="spacer" />
-        <button className="btn" onClick={() => setDialog("keys")} aria-label={t("keys.open")} title={t("keys.open")}>?</button>
+        <button className="btn help" onClick={() => setDialog("keys")} aria-label={t("keys.open")} title={t("keys.open")}>?</button>
         <AdminButton onOpen={() => setDialog("admin")} />
-        {role === "admin" && !editing && <button className="btn" onClick={() => setEditing(true)}>{t("editor.open")}</button>}
+        {role === "admin" && !editing && <button className="btn" onClick={() => setEditing(true)} title={t("editor.open")}><EditIcon /><span className="lbl">{t("editor.open")}</span></button>}
         <StatusMenu />
       </header>
       {announcement && (
@@ -75,8 +77,9 @@ export function OfficeScreen() {
           <button className="btn" onClick={() => setState({ announcement: null })} aria-label={t("announce.dismiss")} title={t("announce.dismiss")}>×</button>
         </div>
       )}
-      <SidePanel />
+      <SidePanel onInvite={() => setDialog("invite")} />
       {!editing && <SocialControls />}
+      {!editing && <Welcome />}
       {!editing && <Minimap />}
       {!editing && <TouchPad />}
       {editing && <MapEditor onClose={() => setEditing(false)} />}
@@ -86,8 +89,8 @@ export function OfficeScreen() {
       {toastMsg && <div className="toast" role="status">{toastMsg}</div>}
       {debug && <DebugHud />}
       {dialog === "media" && <MediaDialog onClose={() => setDialog("")} />}
-      {dialog === "settings" && <SettingsDialog onClose={() => setDialog("")} />}
-      {dialog === "admin" && <AdminDialog onClose={() => setDialog("")} />}
+      {dialog === "settings" && <SettingsDialog onClose={() => setDialog("")} onDevices={() => setDialog("media")} />}
+      {(dialog === "admin" || dialog === "invite") && <AdminDialog start={dialog === "invite" ? "invites" : "members"} onClose={() => setDialog("")} />}
       {dialog === "keys" && <ShortcutsDialog onClose={() => setDialog("")} />}
       {object && <ObjectDialog object={object} onClose={() => setState({ object: null })} />}
       {boardKey && <WhiteboardDialog onClose={() => { session.board({ bk: boardKey, op: "close" }); setState({ boardKey: "" }); }} />}

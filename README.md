@@ -78,7 +78,7 @@ Virtual offices are usually heavy on the browser, the server and the bill. Tilew
 | **Follow and portals** | Server-guided following with request-to-lead, and portals that teleport across the office. |
 | **Spotlight** | Step on the pad to broadcast audio, video and screen share to the whole office. |
 | **Shared whiteboards** | Collaborative pen and text boards that persist and survive restarts. |
-| **Chat** | Office (last messages are kept), conversation and direct messages (never stored). |
+| **Chat** | Office (last messages are kept), conversation and direct messages (never stored), with links, times and an unread count per chat. Enter writes, Escape goes back to walking. |
 | **Invites, roles and administration** | Administrators mint, list and revoke invite links, promote or demote members, remove people and read an activity log; production joins require an invite. |
 | **Office editor** | Administrators paint walls, place objects, draw meeting rooms with access rules and assign desks; changes go live for everyone and persist. |
 | **Profile** | Change your name and avatar any time. |
@@ -168,7 +168,7 @@ World state, durable data and media transport are deliberately separate, so the 
 
 ## Status
 
-Last updated 2026-10-02. Everything below was executed on macOS (Apple M1 Pro), Go 1.26.5, Google Chrome with fake camera and microphone, LiveKit 1.13.7. Details and the exact counts: [Status](docs/status.md).
+Last updated 2026-12-24. Unless a line says otherwise, everything below was executed on macOS (Apple M1 Pro), Go 1.26.5, Google Chrome with fake camera and microphone, LiveKit 1.13.7. The browser suite and the Go tests were run again on 2026-12-24 in a Linux container. Details and the exact counts: [Status](docs/status.md).
 
 Planned next: breakout rooms, a stage, audio-only areas set by administrators and a lounge, see the [Roadmap](docs/roadmap.md). Hosted plans are being planned on top of the open source project: [Business model](docs/business-model.md).
 
@@ -176,7 +176,7 @@ Planned next: breakout rooms, a stage, audio-only areas set by administrators an
 | --- | --- |
 | Tilework identity: app, site, module, CLI, configuration, metrics and deployment names | **renamed and verified locally**; see [Status](docs/status.md#tilework-rename) and [migration instructions](deploy/README.md#upgrading-to-tilework) |
 | Go tests (world rules, proximity groups, dead reckoning, map reload, store, media tokens and reconciliation), also with the race detector | **pass** |
-| Real-browser suite (Chrome + real LiveKit): proximity calls with real audio/video RTP, consent and busy, private rooms, screen share, invites and admin-only actions, map editor, chat and profile, token replay/tamper/expiry attacks, reconnection and restart persistence, member administration, an automated accessibility audit (axe-core), reactions/objects/follow/portals/lockable rooms/whiteboards, spotlight broadcasts with real RTP, running and walk-to, pets, shared-screen view controls, waves, raised hands, status notes, the minimap and the touch pad, administrator announcements, the shortcuts help, per-person call volume and private offices (assign, knock, let in, shared call) | **pass** |
+| Real-browser suite (Chrome + real LiveKit): proximity calls with real audio/video RTP, consent and busy, private rooms, screen share, invites and admin-only actions, map editor, chat and profile, token replay/tamper/expiry attacks, reconnection and restart persistence, member administration, an automated accessibility audit (axe-core), reactions/objects/follow/portals/lockable rooms/whiteboards, spotlight broadcasts with real RTP, running and walk-to, pets, shared-screen view controls, waves, raised hands, status notes, the minimap and the touch pad, administrator announcements, the shortcuts help, per-person call volume and private offices (assign, knock, let in, shared call), everyday use on small windows and an emulated phone | **pass** |
 | Movement under 0-120 ms of injected input jitter (never drawn stepping back, server and client stop on the same pixel at walls) and render on demand (a still office draws ~4 FPS, changes are drawn at once) | **pass** locally; not yet on the public demo, see [Status](docs/status.md) |
 | World tick microbenchmark (300 players) 1.99 -> 0.52 ms; idle browser renderer + GPU CPU about 26 % -> 9 % of a core | **measured once on an M1 Pro**, not a capacity claim ([efficiency](docs/efficiency-and-benchmarks.md#researched-techniques)) |
 | Gauntlet regression checks: chat composer survives repeated sends; small-screen chat controls and expanded reactions are clickable; pet trail, catch-up and resting visibility | Local results and limitations in [Status](docs/status.md); [review procedure](docs/gauntlet.md) |

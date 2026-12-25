@@ -95,6 +95,16 @@ test("a pet that appears next to an owner facing the camera is visible", () => {
   assert.ok(hidden(s, o) <= 0.25, `${Math.round(hidden(s, o) * 100)} % hidden`);
 });
 
+test("rests clear of an owner who was drawn too far and pulled back when stopping (network correction)", () => {
+  for (const [vx, vy] of [[-1, 0], [1, 0], [0, -1]]) {
+    const s = newPet(), o = { x: 100, y: 100, t: 0 };
+    walk(s, o, vx, vy, 1);
+    walk(s, o, -vx, -vy, 0.05); // 3.6 px back: the trail folds, so 20 px along it is only about 13 px away
+    const g = walk(s, o, 0, 0, 1.5);
+    assert.ok(g[g.length - 1] >= PET_GAP * 0.7, `rests ${g[g.length - 1].toFixed(1)} px away after walking ${vx},${vy}`);
+  }
+});
+
 test("at rest it settles behind and looks at the owner", () => {
   const s = newPet(), o = { x: 100, y: 100, t: 0 };
   walk(s, o, 1, 0, 1);

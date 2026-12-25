@@ -2,8 +2,9 @@ import { useCallback, useEffect, useState } from "react";
 import { toast, useStore } from "../store";
 import { hasKey, t, type Key } from "../i18n";
 import { Modal } from "./Modal";
+import { ShieldIcon } from "./Icons";
 
-type Tab = "members" | "invites" | "activity" | "announce";
+export type Tab = "members" | "invites" | "activity" | "announce";
 interface Member { id: number; name: string; role: "admin" | "member"; joinedAt: number }
 interface InviteRow { id: number; role: string; maxUses: number; uses: number; expiresAt: number; createdAt: number; createdBy: string; status: string }
 interface AuditRow { id: number; actor: string; action: string; target: string; detail: string; at: number }
@@ -15,8 +16,8 @@ async function api<T>(method: string, path: string, body?: unknown): Promise<{ o
 
 const when = (sec: number) => new Date(sec * 1000).toLocaleString("en", { dateStyle: "medium", timeStyle: "short" });
 
-export function AdminDialog({ onClose }: { onClose: () => void }) {
-  const [tab, setTab] = useState<Tab>("members");
+export function AdminDialog({ onClose, start = "members" }: { onClose: () => void; start?: Tab }) {
+  const [tab, setTab] = useState<Tab>(start);
   return (
     <Modal title={t("admin.title")} onClose={onClose} wide>
       <div className="chips" role="tablist" aria-label={t("admin.title")}>
@@ -192,5 +193,5 @@ function Activity() {
 export function AdminButton({ onOpen }: { onOpen: () => void }) {
   const role = useStore((s) => s.role);
   if (role !== "admin") return null;
-  return <button className="btn" onClick={onOpen}>{t("admin.open")}</button>;
+  return <button className="btn" onClick={onOpen} title={t("admin.title")}><ShieldIcon /><span className="lbl">{t("admin.open")}</span></button>;
 }
