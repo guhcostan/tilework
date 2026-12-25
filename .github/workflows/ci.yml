@@ -9,12 +9,8 @@ permissions:
   contents: read
 
 jobs:
-  pick:
-    uses: guhcostan/ci-fallback/.github/workflows/pick.yml@main
-
   server:
-    needs: pick
-    runs-on: ${{ needs.pick.outputs.local == 'true' && github.run_attempt == '1' && fromJSON('["self-hosted","macOS","ARM64"]') || 'ubuntu-latest' }}
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-go@v5
@@ -42,8 +38,7 @@ jobs:
         run: go vet ./... && go build -o /dev/null .
 
   web:
-    needs: pick
-    runs-on: ${{ needs.pick.outputs.local == 'true' && github.run_attempt == '1' && fromJSON('["self-hosted","macOS","ARM64"]') || 'ubuntu-latest' }}
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
       - uses: pnpm/action-setup@v4

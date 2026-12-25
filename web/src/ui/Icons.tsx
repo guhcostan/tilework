@@ -61,10 +61,19 @@ export const GearIcon = () => (
     <circle cx="8" cy="17" r="2" />
   </I>
 );
-export const PinIcon = () => (
+export const ShieldIcon = () => (
+  <I size={18}>
+    <path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z" />
+  </I>
+);
+export const EditIcon = () => (
+  <I size={18}>
+    <path d="M4 20l1-5L16 4l4 4L9 19zM14 6l4 4" />
+  </I>
+);
+export const MoreIcon = () => (
   <I size={16}>
-    <circle cx="12" cy="12" r="6" />
-    <path d="M12 2v4M12 18v4M2 12h4M18 12h4" />
+    <path strokeWidth="4" d="M5 12h.01M12 12h.01M19 12h.01" />
   </I>
 );
 export const SendIcon = () => (

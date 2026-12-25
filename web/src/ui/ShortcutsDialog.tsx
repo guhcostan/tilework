@@ -6,6 +6,7 @@ const ROWS: [string[], Key][] = [
   [["Shift", "R"], "keys.run"],
   [[], "keys.goto"],
   [["X"], "keys.interact"],
+  [["Enter"], "keys.chat"],
   [["1-7"], "keys.emotes"],
   [["Z"], "keys.dance"],
   [["H"], "keys.hand"],

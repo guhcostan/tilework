@@ -91,6 +91,7 @@ The [business model](business-model.md) sells hosted instances. The software is 
 - **Repeated runs** of each benchmark, sampling the generator machine too; every published run is a single run.
 - **A two-hour soak.** Only a ten-minute one was run.
 - **Browser frame rate on a laptop with integrated graphics.** Measured only on an Apple M1 Pro.
+- **Speaker and camera switching** during a call with real devices. The browser suite switches the microphone between Chrome's fake devices only.
 - **Other browsers and real phones:** the suite runs Chrome only (plus an emulated phone).
 - **Moderation:** ban, temporary mute and a report flow. Today administrators can remove members and revoke invites.
 - **Accessibility with real screen readers** (NVDA, VoiceOver, JAWS). Only automated checks and keyboard use were run; the map canvas is not usable with a screen reader.
