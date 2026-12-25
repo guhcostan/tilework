@@ -238,6 +238,7 @@ function copyDir(from, to) {
 fs.rmSync(OUT, { recursive: true, force: true });
 fs.mkdirSync(OUT, { recursive: true });
 copyDir(path.join(HERE, "assets"), path.join(OUT, "assets"));
+copyDir(path.join(HERE, "public"), OUT); // published as they are: the Search Console ownership file, which must stay
 fs.copyFileSync(path.join(HERE, "src/style.css"), path.join(OUT, "style.css"));
 fs.copyFileSync(path.join(HERE, "src/site.js"), path.join(OUT, "site.js"));
 write(path.join(OUT, ".nojekyll"), "");

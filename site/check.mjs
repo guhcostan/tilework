@@ -15,7 +15,11 @@ function walk(dir) {
   return fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(path.join(dir, e.name)) : [path.join(dir, e.name)]));
 }
 const files = fs.existsSync(DIST) ? walk(DIST) : [];
-const html = files.filter((f) => f.endsWith(".html"));
+const isVerification = (f) => /^google[0-9a-f]+\.html$/.test(path.basename(f)); // one-line ownership file, not a page
+const html = files.filter((f) => f.endsWith(".html") && !isVerification(f));
+const verification = files.filter(isVerification);
+if (!verification.length) fail(DIST, "Search Console ownership file missing; the property loses verification without it");
+for (const f of verification) if (fs.readFileSync(f, "utf8").trim() !== "google-site-verification: " + path.basename(f) || path.dirname(f) !== DIST) fail(f, "wrong content or not at the site root");
 if (!html.length) fail(DIST, "no HTML pages; run node build.mjs first");
 
 const meta = (src, attr, key) => (new RegExp("<meta " + attr + "=\"" + key + "\" content=\"([^\"]*)\"").exec(src) ?? [])[1];
