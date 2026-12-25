@@ -48,16 +48,18 @@ export function JoinScreen() {
           </div>
         )}
         <p className="muted">{t("join.subtitle")}</p>
-        <label className="field">
-          <span>{t("settings.language")}</span>
-          <select value={resolveLocale(locale) ?? "en"} onChange={(e) => saveLocale(resolveLocale(e.target.value) ?? "en")}>
-            {LOCALES.map((l) => <option key={l} value={l}>{localeLabel(l)}</option>)}
-          </select>
-        </label>
-        <label className="field">
-          <span>{t("join.name")}</span>
-          <input autoFocus maxLength={24} value={name} onChange={(e) => setName(e.target.value)} />
-        </label>
+        <div className="join-fields">
+          <label className="field">
+            <span>{t("settings.language")}</span>
+            <select value={resolveLocale(locale) ?? "en"} onChange={(e) => saveLocale(resolveLocale(e.target.value) ?? "en")}>
+              {LOCALES.map((l) => <option key={l} value={l}>{localeLabel(l)}</option>)}
+            </select>
+          </label>
+          <label className="field">
+            <span>{t("join.name")}</span>
+            <input autoFocus maxLength={24} value={name} onChange={(e) => setName(e.target.value)} />
+          </label>
+        </div>
         <AvatarEditor value={av} onChange={saveAvatar} />
         {err && <p className="error" role="alert">{err}</p>}
         <button className="primary" disabled={busy || !name.trim()}>{t("join.enter")}</button>

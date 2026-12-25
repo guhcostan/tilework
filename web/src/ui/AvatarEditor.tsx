@@ -39,8 +39,8 @@ export function AvatarEditor({ value, onChange }: { value: AvatarSpec; onChange:
   return (
     <div className="avatar-editor">
       <div className="ae-preview">
-        <AvatarCanvas av={value} dir={0} size={5} />
-        {!!value.pt && <PetCanvas kind={value.pt} dir={0} size={4} />}
+        <AvatarCanvas av={value} dir={0} size={4} />
+        {!!value.pt && <PetCanvas kind={value.pt} dir={0} size={3} />}
       </div>
       <div className="ae-controls">
         <Swatches label={t("avatar.skin")} colors={SKIN} value={value.sk} onPick={(i) => set({ sk: i })} />
