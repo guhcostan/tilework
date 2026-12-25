@@ -8,7 +8,7 @@ An open source, self-hosted 2D virtual office. Your team walks pixel-art avatars
 
 ## Is Tilework an open source alternative to Gather?
 
-It is an independent project inspired by the classic Gather (gather.town) experience: a 2D map with proximity video. It is not affiliated with or endorsed by Gather, and it uses none of its code, maps, sprites or branding. Sprites, tiles and the map are drawn by the project's own code, the code is AGPL-3.0, and every third-party dependency is listed in [THIRD_PARTY_LICENSES.md](../THIRD_PARTY_LICENSES.md). If you want a virtual office you can host and inspect yourself, that is exactly the use case.
+Yes. Tilework is an independent project inspired by the classic Gather (gather.town) experience: a 2D map with proximity video, on a server you control. It is not affiliated with or endorsed by Gather, and it uses none of its code, maps, sprites or branding. Sprites, tiles and the map are drawn by the project's own code, the code is AGPL-3.0, and every third-party dependency is listed in [THIRD_PARTY_LICENSES.md](../THIRD_PARTY_LICENSES.md). [Open source Gather alternatives](gather-alternative.md) compares it with WorkAdventure, SkyOffice and Open Office For All, and says when Gather itself is the better choice.
 
 ## Is it free?
 
@@ -41,6 +41,14 @@ Browsers only allow the camera and microphone on HTTPS pages or on localhost, so
 ## Which browsers and devices does it support?
 
 The automated suite runs in Google Chrome, including an emulated phone with an on-screen movement pad. Other browsers and real phones are not covered by the tests yet, so reports are welcome.
+
+## Do my teammates need to install anything?
+
+No. Tilework runs in the browser: people open the office link (with an invite on a private install), pick a name and an avatar and walk in. Only whoever hosts the server installs something.
+
+## Can my company use it?
+
+Yes, commercial use is allowed and there is no seat fee. The AGPL-3.0 asks one thing in return: if you modify Tilework and let people use your version over a network, you must offer them its source code. Running it unmodified adds no such work beyond keeping the licence notices. This is a summary, not legal advice; the [LICENSE](../LICENSE) file is what counts.
 
 ## Can I change the office map?
 

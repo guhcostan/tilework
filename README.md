@@ -131,7 +131,7 @@ More in the [getting started guide](docs/getting-started.md), including every en
 
 ## FAQ
 
-**Is it an open source Gather alternative?** It is an independent, AGPL-3.0 project inspired by the classic Gather experience, with no affiliation and no shared code, maps, sprites or branding. If you want a 2D virtual office with proximity video that you host and inspect yourself, that is the use case.
+**Is it an open source Gather alternative?** It is an independent, AGPL-3.0 project inspired by the classic Gather experience, with no affiliation and no shared code, maps, sprites or branding. If you want a 2D virtual office with proximity video that you host and inspect yourself, that is the use case. [How it compares](docs/gather-alternative.md) with WorkAdventure, SkyOffice, Open Office For All and Gather itself.
 
 **What does it cost?** Nothing but the machine. No paid service is required, and the public demo runs on a free 1 GB VM.
 
@@ -176,6 +176,7 @@ Planned next: breakout rooms, a stage, audio-only areas set by administrators an
 | --- | --- |
 | Tilework identity: app, site, module, CLI, configuration, metrics and deployment names | **renamed and verified locally**; see [Status](docs/status.md#tilework-rename) and [migration instructions](deploy/README.md#upgrading-to-tilework) |
 | Go tests (world rules, proximity groups, dead reckoning, map reload, store, media tokens and reconciliation), also with the race detector | **pass** |
+| Search engine visibility: private offices answer `noindex`, the public demo can be listed; titles, structured data and sitemap of the site are checked on every build | **pass**; the IndexNow submission after a deploy is **not run** yet, see [Status](docs/status.md) |
 | Real-browser suite (Chrome + real LiveKit): proximity calls with real audio/video RTP, consent and busy, private rooms, screen share, invites and admin-only actions, map editor, chat and profile, token replay/tamper/expiry attacks, reconnection and restart persistence, member administration, an automated accessibility audit (axe-core), reactions/objects/follow/portals/lockable rooms/whiteboards, spotlight broadcasts with real RTP, running and walk-to, pets, shared-screen view controls, waves, raised hands, status notes, the minimap and the touch pad, administrator announcements, the shortcuts help, per-person call volume and private offices (assign, knock, let in, shared call), everyday use on small windows and an emulated phone | **pass** |
 | Movement under 0-120 ms of injected input jitter (never drawn stepping back, server and client stop on the same pixel at walls) and render on demand (a still office draws ~4 FPS, changes are drawn at once) | **pass** locally; not yet on the public demo, see [Status](docs/status.md) |
 | World tick microbenchmark (300 players) 1.99 -> 0.52 ms; idle browser renderer + GPU CPU about 26 % -> 9 % of a core | **measured once on an M1 Pro**, not a capacity claim ([efficiency](docs/efficiency-and-benchmarks.md#researched-techniques)) |
